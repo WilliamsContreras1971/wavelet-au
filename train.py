@@ -62,6 +62,11 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--final-epochs", type=int, default=0, help="0 = mean best epochs across folds")
     parser.add_argument("--patience", type=int, default=7)
+    parser.add_argument(
+        "--fixed-epochs",
+        action="store_true",
+        help="disable early stopping and report the last epoch of each fold",
+    )
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--weight-decay", type=float, default=0.05)
     parser.add_argument("--batch-size", type=int, default=32)
@@ -178,6 +183,7 @@ def cross_validate(
             lr=args.lr,
             weight_decay=args.weight_decay,
             monitor=args.monitor,
+            fixed_epochs=args.fixed_epochs,
         )
         if result.best_metrics is None:
             raise RuntimeError(f"fold {fold + 1} produced no metrics")

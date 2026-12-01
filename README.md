@@ -125,6 +125,13 @@ Training reports, per fold and as mean ± standard deviation:
 Note that WAR (weighted average recall) is identical to accuracy for
 single-label classification, so it is not reported separately.
 
+## Fixed-epoch mode
+
+`--fixed-epochs` disables early stopping: every fold runs exactly `--epochs`
+iterations and the reported metrics are those of the last epoch. Use it when the
+validation split is too small for a stable early-stopping signal; report it
+alongside (not instead of) the early-stopped result.
+
 ## Cross-validation and leakage
 
 The default is a plain random 5-fold at sequence level. Adjacent sequences

@@ -634,8 +634,14 @@ def fit(
     lr: float = 1e-4,
     weight_decay: float = 0.05,
     monitor: str = "uar",
+    fixed_epochs: bool = False,
 ) -> FitResult:
-    """Train with cosine annealing and early stopping."""
+    """Train with cosine annealing.
+
+    With ``fixed_epochs`` the loop always runs ``epochs`` iterations and the
+    reported metrics are those of the last epoch. This avoids selecting a
+    checkpoint on a validation split that may be too small to be stable.
+    """
     if monitor not in ("uar", "f1", "accuracy", "loss"):
         raise ValueError("monitor must be uar, f1, accuracy or loss")
 
@@ -675,7 +681,14 @@ def fit(
             }
         )
 
-        if score > best_score:
+        if fixed_epochs:
+            best_score = score
+            best_epoch = epoch
+            best_metrics = metrics
+            best_state = copy.deepcopy(model.state_dict())
+            best_predictions = predictions
+            best_targets = targets
+        elif score > best_score:
             best_score = score
             best_epoch = epoch
             best_metrics = metrics
