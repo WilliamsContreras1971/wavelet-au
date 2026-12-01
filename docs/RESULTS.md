@@ -90,6 +90,51 @@ Replace `--axis temporal` with `--axis none` for the ablation and change
 `--seed` for the other five seeds (42, 1, 2, 3, 4, 5). `--axis channels`
 reproduces the legacy channel-axis packing (385 features).
 
+## CK+: does the LSTM+attention encoder exploit the wavelet more?
+
+**Protocol.** 307 CK+ clips, 3,789 sequences, `interp 4`, random 5-fold
+(paper-2 style), 10 fixed epochs, seed 42. Same schedule for both backbones.
+
+| Backbone | Axis | Accuracy | UAR | Paired difference |
+|---|---|---|---|---|
+| LSTM + attention | `temporal` | 96.28 ± 0.91 | 95.56 ± 1.23 | **−0.98 pp** acc / **−1.20 pp** UAR |
+| LSTM + attention | `none` | 97.26 ± 0.60 | 96.76 ± 0.69 | (5/5 folds negative) |
+| BiMamba | `temporal` | 97.07 ± 0.51 | 96.59 ± 0.36 | −0.03 pp acc / +0.02 pp UAR |
+| BiMamba | `none` | 97.10 ± 0.74 | 96.57 ± 0.81 | (mixed folds) |
+
+**Reading.** There is no evidence that LSTM + attention exploits the temporal
+wavelet *more* than BiMamba; on CK+ it is slightly worse with the wavelet, in
+all five folds. Both backbones are near the ceiling (~97 %), so the comparison
+is compressed, and this is a single seed. What it does suggest is that the
+4–8 pp differences reported in the earlier Wavelet-LSTM work are not explained
+by the LSTM encoder being more sensitive to the wavelet.
+
+## Computational cost
+
+The ablation is **compute-matched by construction**: `temporal` and `none` both
+produce 353 features per step, so the model, FLOPs, VRAM and inference latency
+are identical. The difference is a fixed, parameter-free transform applied once
+during preprocessing.
+
+Measured on a 150-frame clip (22 channels, 13 sequences):
+
+| Stage | Time |
+|---|---|
+| Packing, `none` | 0.9 ms per clip |
+| Packing, `temporal` (4-level DWT) | 35.5 ms per clip |
+| Py-Feat descriptor extraction | ~2.2 s per video (reported in the manuscript) |
+
+So the honest statement is: **the wavelet costs nothing at training or
+inference time, and a few tens of milliseconds per clip at preprocessing time**,
+two orders of magnitude below descriptor extraction and amortised by the
+sequence cache. The claim "16 coefficients instead of 16 frames keeps the
+compute the same" is correct at the model level; at the preprocessing level the
+DWT is not free, only negligible in context.
+
+Caveat: if bands are concatenated without compression (or wavelet packets are
+used), the input width grows and the compute match is lost. This design avoids
+that by keeping exactly 16 coefficients per channel.
+
 ## LIRIS-CSE: an inconclusive pilot
 
 The same comparison on LIRIS-CSE (196 clips, 12 children, subject-grouped
@@ -112,9 +157,10 @@ can.
   the BiMamba encoder does most of the work, and the effect is ~1 pp.
 * They do **not** cover the legacy cross-channel packing on DFEW yet; that arm
   (`--axis channels`) is a pending ablation.
-* They do **not** compare backbones yet. `--backbone lstm_attn` (the paper-2
-  encoder reimplemented in PyTorch) and `--backbone gru` are available for that
-  comparison.
+* On CK+, a near-ceiling corpus, the temporal wavelet gives no gain for BiMamba
+  and a small loss for LSTM + attention. The effect is dataset-dependent.
+* The ablation is compute-matched at the model level; the DWT adds ~35 ms per
+  clip at preprocessing only.
 
 ## Environment
 

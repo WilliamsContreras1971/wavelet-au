@@ -156,8 +156,11 @@ feature transform: same folds, same model, same schedule, only the axis changes.
 | UAR | 46.97 % | 46.02 % | **+0.95 pp** (29/30 folds, seed-level p = 0.001) |
 
 The effect is small but consistent and statistically supported at the seed
-level. Full tables, statistics, caveats and reproduction commands are in
-[`docs/RESULTS.md`](docs/RESULTS.md).
+level. On CK+, a near-ceiling corpus, the gain disappears (and is slightly
+negative for LSTM + attention); the effect is dataset-dependent. The ablation is
+compute-matched at the model level: both variants use 353 features, so training
+and inference cost the same. Full tables, statistics, caveats and reproduction
+commands are in [`docs/RESULTS.md`](docs/RESULTS.md).
 
 A pilot on LIRIS-CSE (196 clips, 12 children) was inconclusive: the model
 overfits 12 identities too quickly for a ~1 pp feature effect to be measurable.

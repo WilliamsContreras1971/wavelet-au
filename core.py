@@ -30,7 +30,7 @@ from sklearn.metrics import accuracy_score, classification_report, f1_score, rec
 from torch.utils.data import DataLoader, Dataset
 from tqdm import tqdm
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 CONTROL_COLUMNS = ("frame", "timestamp", "index")
 SIGNED_COLUMNS = ("valence", "arousal")
