@@ -1,0 +1,4 @@
+# Optional extraction stack.
+py-feat>=2.0.0
+opencv-python>=4.8
+matplotlib>=3.7

@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it and the methodological reference below."
+title: "Wavelet-AU"
+abstract: >-
+  A small toolkit for temporal wavelet decomposition of facial action unit and
+  valence-arousal trajectories, with GRU and BiMamba sequence classifiers.
+version: 0.1.0
+date-released: "2026-12-01"
+license: Apache-2.0
+type: software
+keywords:
+  - facial action units
+  - wavelet transform
+  - emotion recognition
+  - temporal modelling
+authors:
+  - family-names: "Contreras-Higuera"
+    given-names: "Williams"
+    email: "wcontreras@uoc.edu"
+    affiliation: "Universitat Oberta de Catalunya (UOC)"
+references:
+  - type: conference-paper
+    title: >-
+      High-Fidelity Temporal Modeling of Facial Expression: A Wavelet and LSTM
+      Approach on Action Units Sequences
+    authors:
+      - family-names: "Contreras-Higuera"
+        given-names: "Williams"
+      - family-names: "Crescenzi-Lanna"
+        given-names: "Lucrezia"
+      - family-names: "Ventura"
+        given-names: "Carles"
+    conference:
+      name: "3rd International Workshop on Multimodal and Responsible Affective Computing (MRAC '25)"
+      location: "Dublin, Ireland"
+    year: 2025
+    doi: "10.1145/3746270.3760236"
+    notes: "Origin of the wavelet-AU formulation implemented here."

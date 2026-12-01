@@ -1,0 +1,147 @@
+# Wavelet-AU
+
+A small, self-contained toolkit for **wavelet decomposition of facial Action Unit
+(AU) and valence/arousal (VA) trajectories**, with a sequence classifier
+(BiMamba or GRU) and a Py-Feat extractor.
+
+The point of the repository is the feature stage: for every AU trajectory, a
+four-level Haar DWT is computed **along time** over a 16-frame window, giving 16
+coefficients per channel. With 20 AUs + valence + arousal this is
+`22 × 16 + 1 = 353` features per sequence step. Nothing here is tied to a
+particular dataset, paper or experiment: you bring a folder of descriptor CSVs
+and a label file, and you get a trained model plus cross-validated metrics.
+
+```
+wavelet-au/
+├── core.py        # features, dataset, models, metrics, checkpointing
+├── train.py       # CSV folder + labels -> model.pth + metrics.json
+├── predict.py     # model.pth + CSV folder -> predictions.csv
+├── extract.py     # Py-Feat extractor with main-face filtering
+├── tests/         # wavelet correctness, shapes, GRU forward, metrics
+├── examples/      # synthetic data generator
+└── docs/          # method, data contract
+```
+
+## Installation
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+
+# CPU build (enough for the default GRU backbone)
+pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+
+pip install -r requirements.txt
+```
+
+For the BiMamba backbone you need a CUDA build of PyTorch and the compiled
+Mamba kernels:
+
+```bash
+pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cu121
+pip install causal-conv1d==1.3.0.post1 --no-build-isolation
+pip install mamba-ssm==2.2.2 --no-build-isolation
+```
+
+The GRU backbone runs anywhere, including CPU. The extractor has its own extra:
+
+```bash
+pip install -r requirements-extraction.txt
+```
+
+## Data contract
+
+`--data` is a directory containing one CSV per clip, anywhere below it.
+Each CSV needs one row per frame and columns named `AU*` (at least one,
+ideally the 20 standard AUs), plus optional `valence` / `arousal`:
+
+```
+index,AU01,AU02,...,AU43,gaze_pitch,gaze_yaw,gaze_angle,valence,arousal
+0,0.13,0.0,...,0.04,0.16,0.04,0.17,-0.18,-0.16
+```
+
+`gaze_*` columns are ignored. See [`docs/DATA.md`](docs/DATA.md).
+
+Labels come from a CSV with `file,label` (and optionally `subject`):
+
+```csv
+file,label,subject
+S001-001.csv,happiness,S001
+S001-002.csv,sadness,S001
+```
+
+If no label file is given, the parent directory name is used as the label.
+
+## Quick start
+
+```bash
+# 1. Synthetic demo data (no dataset needed)
+python examples/make_synthetic.py --out data/synthetic
+
+# 2. Train (5-fold CV + final model on 100 % of the data)
+python train.py --data data/synthetic --labels data/synthetic/labels.csv \
+    --backbone gru --out runs/demo
+
+# 3. Predict
+python predict.py --model runs/demo/model.pth --data data/synthetic \
+    --out runs/demo/predictions.csv
+
+# 4. Extract AU+VA from your own videos
+python extract.py /path/to/videos -o data/my_extractions --min-face-ratio 0.05
+```
+
+## The wavelet contract
+
+| Setting | Value | Meaning |
+|---|---|---|
+| `--window` | 16 frames | temporal window; `16 = 2^4` |
+| `--level` | 4 | Haar decomposition levels |
+| `--wavelet` | `db1` | Haar |
+| `--mode` | `periodization` | boundary handling (`symmetric` optional) |
+| `--axis` | `temporal` | DWT per channel along time |
+
+With `--axis temporal`, each channel yields `1 + 1 + 2 + 4 + 8 = 16`
+coefficients; 22 channels → 352; plus one normalised timestamp → **353**.
+`--axis none` flattens the raw 16 × 22 window and also gives 353 features, which
+makes it a fair ablation of the wavelet itself. `--axis channels` reproduces the
+legacy channel-axis transform (385 features) and is kept only for comparison.
+
+The test suite asserts that:
+
+1. each channel produces 16 coefficients;
+2. `waverec` reconstructs the window (error < 1e-10);
+3. perturbing `AU01` changes only the coefficients of `AU01`;
+4. both `temporal` and `none` produce 353 features.
+
+## Metrics
+
+Training reports, per fold and as mean ± standard deviation:
+
+- **Accuracy**
+- **UAR** — unweighted average recall (macro recall), the useful metric when
+  classes are imbalanced
+- **Weighted F1**
+
+Note that WAR (weighted average recall) is identical to accuracy for
+single-label classification, so it is not reported separately.
+
+## Cross-validation and leakage
+
+The default is a plain random 5-fold at sequence level. Adjacent sequences
+overlap, so this protocol leaks temporal context and **overestimates
+performance**. It is fine for a smoke test or for comparing two feature sets on
+the same split, but not as a generalisation estimate.
+
+If your label file has a `subject` column, pass `--group-col subject` to use a
+grouped split (`StratifiedGroupKFold`), which prevents the same subject from
+appearing on both sides. Use it for any number you intend to report.
+
+## What is not included
+
+- No datasets, no extracted CSVs, no trained weights.
+- No fine-tuning, ensemble or fusion code: this repository is deliberately a
+  single-dataset toolkit.
+
+## Licence
+
+Apache-2.0. See [`LICENSE`](LICENSE).
