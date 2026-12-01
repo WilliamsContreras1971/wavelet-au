@@ -46,7 +46,8 @@ S001-001.csv,happiness,S001
 S001-002.csv,sadness,S001
 ```
 
-* `file` is the CSV file name (not the full path). The aliases
+* Matching ignores case, extension and separators: `S005-001`, `S005_001.csv`
+  and `S005 001` all refer to the same clip. The aliases
   `csv_filename` and `emotion_name` are also accepted, so existing metadata
   files work unchanged.
 * `subject` is optional; when present, `train.py --group-col` uses it for a

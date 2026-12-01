@@ -15,6 +15,7 @@ from __future__ import annotations
 import copy
 import json
 import random
+import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -300,6 +301,16 @@ def discover_csv_files(data_dir: str | Path) -> List[Path]:
     )
 
 
+def canonical_key(value: str | Path) -> str:
+    """Normalise a clip identifier: ignore extension, case, separators.
+
+    CK+ metadata uses ``S005-001`` while the extracted files are
+    ``S005_001.csv``; both map to ``s005001``.
+    """
+    stem = Path(str(value)).stem.lower()
+    return re.sub(r"[\W_]+", "", stem)
+
+
 def load_label_file(path: str | Path) -> Tuple[Dict[str, str], Dict[str, str]]:
     """Read ``file,label[,subject]`` and return two lookup dictionaries.
 
@@ -319,7 +330,7 @@ def load_label_file(path: str | Path) -> Tuple[Dict[str, str], Dict[str, str]]:
     labels: Dict[str, str] = {}
     groups: Dict[str, str] = {}
     for _, row in frame.iterrows():
-        key = Path(str(row[file_column])).name
+        key = canonical_key(row[file_column])
         labels[key] = str(row[label_column]).strip()
         if subject_column:
             groups[key] = str(row[subject_column]).strip()
@@ -361,7 +372,7 @@ def build_dataset(
 
     for path in files:
         if labels_lookup:
-            label = labels_lookup.get(path.name)
+            label = labels_lookup.get(canonical_key(path.name))
             if label is None:
                 continue
         else:
@@ -378,7 +389,7 @@ def build_dataset(
         labels.extend([label] * len(packed))
         used_files.extend([path.name] * len(packed))
         if groups_lookup:
-            subject = groups_lookup.get(path.name, "unknown")
+            subject = groups_lookup.get(canonical_key(path.name), "unknown")
             subjects.extend([subject] * len(packed))
 
     if not sequences:

@@ -173,8 +173,8 @@ def test_legacy_metadata_columns_are_accepted(tmp_path):
         {"csv_filename": ["S001-001.csv"], "emotion_name": ["happiness"], "subject": ["S001"]}
     ).to_csv(path, index=False)
     labels, groups = load_label_file(path)
-    assert labels == {"S001-001.csv": "happiness"}
-    assert groups == {"S001-001.csv": "S001"}
+    assert labels == {"s001001": "happiness"}
+    assert groups == {"s001001": "S001"}
 
 
 # ---------------------------------------------------------------------------

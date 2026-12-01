@@ -18,6 +18,7 @@ import torch
 
 from core import (
     build_model,
+    canonical_key,
     compute_metrics,
     csv_to_sequences,
     discover_csv_files,
@@ -95,7 +96,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         rows.append(row)
 
         if labels_lookup:
-            truth = labels_lookup.get(path.name)
+            truth = labels_lookup.get(canonical_key(path.name))
             if truth is not None:
                 y_true.append(truth)
                 y_pred.append(prediction)
