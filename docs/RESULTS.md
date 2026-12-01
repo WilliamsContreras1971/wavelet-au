@@ -170,6 +170,40 @@ unchanged (slightly lower delta, slightly higher absolute accuracy); the
 difference is within seed noise. Attention pooling neither drives nor cancels
 the benefit.
 
+## Scale ablation: interpolation factor (DFEW, GRU)
+
+The 4x-upsampled variant was built from the same 30 fps descriptor tables as the
+1x one, so it is a genuine 120 fps signal (not a 120 fps source upsampled again).
+Same folds, backbone, seed and schedule; only `interp` changes.
+
+| Interp | Axis | Accuracy | UAR | Window (real time) |
+|---|---|---|---|---|
+| 1x (30 fps) | `temporal` | 62.62 | 47.07 | 0.53 s |
+| 1x | `none` | 60.53 | 44.86 | 0.53 s |
+| 4x (120 fps) | `temporal` | 60.20 | 46.14 | 0.13 s |
+| 4x | `none` | 58.90 | 45.12 | 0.13 s |
+
+Paired difference `temporal` − `none`:
+
+| Interp | Δ accuracy | Δ UAR | Per-fold Δ accuracy |
+|---|---|---|---|
+| 1x | **+2.10 pp** | **+2.21 pp** | +2.16, +1.49, +2.85, +2.14, +1.85 |
+| 4x | **+1.30 pp** | **+1.02 pp** | +1.21, +1.02, +1.47, +1.63, +1.16 |
+
+Two effects are visible:
+
+1. **The upscale hurts absolute performance** on DFEW: -2.4 pp accuracy for the
+   wavelet arm and -1.6 pp for the raw arm. DFEW clips are long (80-145 frames),
+   so 4x adds no information and shrinks the 16-sample window from 0.53 s to
+   0.13 s, too short for macro expressions.
+2. **The wavelet advantage shrinks but survives**: +1.30 pp accuracy and
+   +1.02 pp UAR, still positive in all five folds. A 2x factor is the natural
+   next point: it keeps one cD1 coefficient per original frame.
+
+This supports a corpus-dependent choice of the interpolation factor: CK+ needs
+upscaling because its clips can be as short as a few frames; DFEW does not.
+The 1x and 4x caches are separate files, and the fold structure is identical.
+
 ## MMI: backbone comparison
 
 205 clips after collapsing the two mirror captures, 6 classes, 7,946 sequences,
@@ -255,6 +289,8 @@ can.
   clip at preprocessing only.
 * MMI/CK+ results use a single seed and random fold splits; they are indicative,
   not confirmatory.
+* On DFEW, 4x interpolation lowers both arms and reduces the wavelet delta from
+  +2.10/+2.21 to +1.30/+1.02 (single seed). The factor is corpus-dependent.
 
 ## Environment
 
