@@ -165,6 +165,24 @@ def test_build_dataset_with_labels(tmp_path):
     assert set(subjects) == {"S0", "S1", "S2"}
 
 
+def test_mirror_variants_are_collapsed_and_match_labels(tmp_path):
+    from core import build_dataset
+
+    for variant in (1, 2):
+        path = tmp_path / f"S001-100_pyfeat-{variant}.csv"
+        make_frame_table(80, seed=variant).to_csv(path, index=False)
+    pd.DataFrame(
+        {"csv_filename": ["S001-100"], "emotion_name": ["happiness"]}
+    ).to_csv(tmp_path / "labels.csv", index=False)
+
+    sequences, labels, _, files = build_dataset(
+        tmp_path, PreprocessConfig(interp=1), labels_csv=tmp_path / "labels.csv"
+    )
+    assert set(labels) == {"happiness"}
+    assert set(files) == {"S001-100_pyfeat-2.csv"}
+    assert len(sequences) > 0
+
+
 def test_legacy_metadata_columns_are_accepted(tmp_path):
     from core import load_label_file
 

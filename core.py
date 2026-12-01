@@ -315,6 +315,33 @@ def canonical_key(value: str | Path) -> str:
     return re.sub(r"[\W_]+", "", stem)
 
 
+VARIANT_SUFFIX = re.compile(r"[_-]pyfeat(?:[_-](\d+))?$", re.IGNORECASE)
+
+
+def base_clip_key(value: str | Path) -> str:
+    """Canonical clip key, ignoring an extraction-variant suffix.
+
+    MMI exports two mirror captures per clip (``_pyfeat-1`` and ``_pyfeat-2``);
+    both map to the same clip key so the label file matches either of them.
+    """
+    stem = Path(str(value)).stem
+    return canonical_key(VARIANT_SUFFIX.sub("", stem))
+
+
+def select_variants(files: List[Path]) -> List[Path]:
+    """Collapse duplicated mirror captures, preferring the ``-2`` variant."""
+    grouped: Dict[str, Dict[str, Path]] = {}
+    for path in files:
+        match = VARIANT_SUFFIX.search(path.stem)
+        variant = (match.group(1) if match and match.group(1) else "1")
+        grouped.setdefault(base_clip_key(path), {})[variant] = path
+    selected: List[Path] = []
+    for key in sorted(grouped):
+        variants = grouped[key]
+        selected.append(variants.get("2") or variants.get("1") or next(iter(variants.values())))
+    return selected
+
+
 def load_label_file(path: str | Path) -> Tuple[Dict[str, str], Dict[str, str]]:
     """Read ``file,label[,subject]`` and return two lookup dictionaries.
 
@@ -361,7 +388,7 @@ def build_dataset(
     unless a label file with a ``subject`` column is provided.
     """
     root = Path(data_dir)
-    files = discover_csv_files(root)
+    files = select_variants(discover_csv_files(root))
     labels_lookup: Dict[str, str] = {}
     groups_lookup: Dict[str, str] = {}
     if labels_csv is not None:
@@ -376,7 +403,7 @@ def build_dataset(
 
     for path in tqdm(files, desc="Packing descriptor files", unit="file"):
         if labels_lookup:
-            label = labels_lookup.get(canonical_key(path.name))
+            label = labels_lookup.get(base_clip_key(path))
             if label is None:
                 continue
         else:
@@ -393,7 +420,7 @@ def build_dataset(
         labels.extend([label] * len(packed))
         used_files.extend([path.name] * len(packed))
         if groups_lookup:
-            subject = groups_lookup.get(canonical_key(path.name), "unknown")
+            subject = groups_lookup.get(base_clip_key(path), "unknown")
             subjects.extend([subject] * len(packed))
 
     if not sequences:
