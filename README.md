@@ -43,7 +43,9 @@ pip install causal-conv1d==1.3.0.post1 --no-build-isolation
 pip install mamba-ssm==2.2.2 --no-build-isolation
 ```
 
-The GRU backbone runs anywhere, including CPU. The extractor has its own extra:
+The GRU backbone (default) runs anywhere, including CPU. `--backbone lstm_attn`
+provides the Wavelet-LSTM encoder (LSTM + self-attention + attention pooling) in
+PyTorch, so the three backbones share one environment and one head. The extractor has its own extra:
 
 ```bash
 pip install -r requirements-extraction.txt

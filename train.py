@@ -60,7 +60,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="build or load the cache and exit without training",
     )
-    parser.add_argument("--backbone", choices=("gru", "bimamba"), default="gru")
+    parser.add_argument("--backbone", choices=("gru", "bimamba", "lstm_attn"), default="gru")
     parser.add_argument("--window", type=int, default=16)
     parser.add_argument("--seq-len", type=int, default=32)
     parser.add_argument("--stride", type=int, default=8)
@@ -90,6 +90,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--device", default=None)
     parser.add_argument("--d-model", type=int, default=96)
     parser.add_argument("--n-layers", type=int, default=4)
+    parser.add_argument("--lstm-units", type=int, default=128)
     return parser.parse_args(argv)
 
 
@@ -117,6 +118,7 @@ def make_model_config(args: argparse.Namespace, backbone: str) -> ModelConfig:
         d_model=args.d_model,
         n_layers=args.n_layers,
         gru_hidden=max(1, args.d_model // 2),
+        lstm_units=args.lstm_units,
     )
     config.validate()
     return config

@@ -59,6 +59,12 @@ Two backbones share the same input projection and the same four-layer MLP head
 * **BiMamba**: four residual bidirectional Mamba blocks (`d_model=96`,
   `d_state=16`, `d_conv=4`, `expand=2`). Requires a CUDA build of PyTorch and
   the compiled `mamba-ssm` kernels.
+* **LSTM + attention** (`--backbone lstm_attn`): the encoder of the earlier
+  Wavelet-LSTM work, reimplemented in PyTorch. Input -> LSTM(128) -> post-norm
+  self-attention block (4 heads, FFN 64) -> additive attention pooling -> the
+  same four-layer head. The original Keras model ended in a single dense layer;
+  the shared head is used here so that the three backbones differ only in the
+  temporal encoder.
 
 ## 6. Training and metrics
 
