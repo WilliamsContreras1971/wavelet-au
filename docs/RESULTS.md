@@ -152,6 +152,24 @@ Seed-level t-test: p = 0.0009 (accuracy), p = 0.0003 (UAR). The effect is about
 this benchmark. The simplest recurrent encoder is the one that benefits most
 from the wavelet.
 
+### GRU + attention pooling
+
+A third DFEW arm uses the same GRU with additive attention pooling instead of
+a mean over steps:
+
+| Seed | `temporal` acc / UAR | `none` acc / UAR | Δ acc | Δ UAR |
+|---|---|---|---|---|
+| 42 | 62.97 / 47.28 | 60.83 / 45.14 | +2.14 | +2.14 |
+| 1 | 62.75 / 47.04 | 60.77 / 45.02 | +1.98 | +2.02 |
+| 2 | 62.81 / 47.21 | 60.98 / 45.18 | +1.83 | +2.03 |
+| **Mean** | **62.84 / 47.18** | **60.86 / 45.11** | **+1.98 ± 0.16** | **+2.07 ± 0.07** |
+
+Seed-level p = 0.0020 (accuracy) and p = 0.0004 (UAR). Compared with the plain
+GRU (+2.14 / +2.23), attention pooling leaves the wavelet effect essentially
+unchanged (slightly lower delta, slightly higher absolute accuracy); the
+difference is within seed noise. Attention pooling neither drives nor cancels
+the benefit.
+
 ## MMI: backbone comparison
 
 205 clips after collapsing the two mirror captures, 6 classes, 7,946 sequences,
@@ -176,6 +194,7 @@ inflated; they are not comparable to cross-dataset protocols.
 | Dataset | BiMamba | GRU | LSTM + attention |
 |---|---|---|---|
 | DFEW (official folds) | +0.85 / +0.95 | **+2.14 / +2.23** | not run (full) |
+| DFEW, GRU + attention | — | +1.98 / +2.07 | — |
 | MMI (random folds) | **+0.47 / +0.41** | −0.96 / −1.28 | −2.74 / −3.25 |
 | CK+ (random folds) | −0.03 / +0.02 | not run | −0.98 / −1.20 |
 
@@ -184,6 +203,7 @@ Absolute accuracy, `temporal` arm:
 | Dataset | BiMamba | GRU | LSTM + attention |
 |---|---|---|---|
 | DFEW | 60.65 | **62.71** | — |
+| DFEW, GRU + attention | — | 62.84 | — |
 | MMI | **92.25** | 82.18 | 86.12 |
 | CK+ | **97.07** | — | 96.28 |
 
