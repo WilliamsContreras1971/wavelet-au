@@ -158,6 +158,14 @@ def build_loader(
 def load_or_build(args: argparse.Namespace, preprocess: PreprocessConfig):
     """Build the sequence tensor once and cache it as float32."""
     cache = Path(args.cache) if args.cache else None
+    if cache is not None:
+        # A single cache directory is shared by every axis/interp/window; give
+        # each configuration its own subdirectory so switching arms never
+        # overwrites or rebuilds another configuration's features.
+        cache = cache / (
+            f"axis-{preprocess.axis}_i{preprocess.interp}_w{preprocess.window}"
+            f"_l{preprocess.level}_s{preprocess.seq_len}_{preprocess.stride}"
+        )
     meta_path = cache / "meta.json" if cache else None
     expected = {
         "preprocess": asdict(preprocess),
