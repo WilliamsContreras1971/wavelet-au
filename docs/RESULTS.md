@@ -172,14 +172,16 @@ the benefit.
 
 ## Scale ablation: interpolation factor (DFEW, GRU)
 
-The 4x-upsampled variant was built from the same 30 fps descriptor tables as the
-1x one, so it is a genuine 120 fps signal (not a 120 fps source upsampled again).
-Same folds, backbone, seed and schedule; only `interp` changes.
+The 2x and 4x variants were built from the same 30 fps descriptor tables as the
+1x one, so they are genuine 60 and 120 fps signals. Same folds, backbone, seed
+and schedule; only `interp` changes (window fixed at 16 samples).
 
 | Interp | Axis | Accuracy | UAR | Window (real time) |
 |---|---|---|---|---|
-| 1x (30 fps) | `temporal` | 62.62 | 47.07 | 0.53 s |
+| 1x (30 fps) | `temporal` | **62.62** | 47.07 | 0.53 s |
 | 1x | `none` | 60.53 | 44.86 | 0.53 s |
+| 2x (60 fps) | `temporal` | 61.86 | **47.21** | 0.27 s |
+| 2x | `none` | 60.28 | 45.80 | 0.27 s |
 | 4x (120 fps) | `temporal` | 60.20 | 46.14 | 0.13 s |
 | 4x | `none` | 58.90 | 45.12 | 0.13 s |
 
@@ -188,21 +190,33 @@ Paired difference `temporal` − `none`:
 | Interp | Δ accuracy | Δ UAR | Per-fold Δ accuracy |
 |---|---|---|---|
 | 1x | **+2.10 pp** | **+2.21 pp** | +2.16, +1.49, +2.85, +2.14, +1.85 |
+| 2x | **+1.58 pp** | **+1.41 pp** | +1.55, +0.92, +1.90, +2.20, +1.33 |
 | 4x | **+1.30 pp** | **+1.02 pp** | +1.21, +1.02, +1.47, +1.63, +1.16 |
 
-Two effects are visible:
+Two effects:
 
-1. **The upscale hurts absolute performance** on DFEW: -2.4 pp accuracy for the
-   wavelet arm and -1.6 pp for the raw arm. DFEW clips are long (80-145 frames),
-   so 4x adds no information and shrinks the 16-sample window from 0.53 s to
-   0.13 s, too short for macro expressions.
-2. **The wavelet advantage shrinks but survives**: +1.30 pp accuracy and
-   +1.02 pp UAR, still positive in all five folds. A 2x factor is the natural
-   next point: it keeps one cD1 coefficient per original frame.
+1. **Upscaling lowers absolute accuracy** on DFEW (62.6 → 61.9 → 60.2 for the
+   wavelet arm; 60.5 → 60.3 → 58.9 for the raw arm). DFEW clips are long, so the
+   extra samples add no information and shrink the real-time window.
+2. **The wavelet advantage shrinks monotonically** with the factor (+2.10 →
+   +1.58 → +1.30 pp accuracy; +2.21 → +1.41 → +1.02 UAR), but stays positive in
+   all five folds at every factor. The strongest signal is at the native 30 fps.
 
-This supports a corpus-dependent choice of the interpolation factor: CK+ needs
-upscaling because its clips can be as short as a few frames; DFEW does not.
-The 1x and 4x caches are separate files, and the fold structure is identical.
+This supports a corpus-dependent choice: CK+ needs upscaling because its clips
+can be a few frames long; DFEW does not. It also argues against a blanket "4x is
+better" default.
+
+### Resolution sweep (CK+, GRU, window 16)
+
+| Interp | Sequences | `temporal` acc / UAR | `none` acc / UAR | Δ acc | Δ UAR |
+|---|---|---|---|---|---|
+| 2x | 1,079 | 92.86 / 88.85 | 94.81 / 91.75 | −1.95 | −2.90 |
+| 4x | 3,789 | 95.35 / 94.55 | 95.78 / 95.08 | −0.42 | −0.52 |
+
+On CK+ the raw window wins at both factors and the gap narrows with upscaling,
+the same pattern as MMI. Note that 2x keeps only 1,079 sequences versus 3,789 at
+4x: with clips of a few frames, many 2x windows cannot fill a 32-step sequence.
+For this corpus, 2x is not a free alternative to 4x.
 
 ## MMI: backbone comparison
 
@@ -320,8 +334,10 @@ can.
   clip at preprocessing only.
 * MMI/CK+ results use a single seed and random fold splits; they are indicative,
   not confirmatory.
-* On DFEW, 4x interpolation lowers both arms and reduces the wavelet delta from
-  +2.10/+2.21 to +1.30/+1.02 (single seed). The factor is corpus-dependent.
+* On DFEW, the wavelet delta decreases with the interpolation factor
+  (+2.10/+2.21 at 1x, +1.58/+1.41 at 2x, +1.30/+1.02 at 4x), and absolute
+  accuracy is highest at 1x. The factor is corpus-dependent.
+* On CK+, the raw window wins at 2x and 4x; 2x also loses most short clips.
 
 ## Environment
 
