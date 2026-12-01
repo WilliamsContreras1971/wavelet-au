@@ -147,17 +147,17 @@ appearing on both sides. Use it for any number you intend to report.
 
 ## Results
 
-A three-seed comparison on **DFEW** (official 5-fold, 11,697 clips) isolates the
+A six-seed comparison on **DFEW** (official 5-fold, 11,697 clips) isolates the
 feature transform: same folds, same model, same schedule, only the axis changes.
 
 | Metric | `temporal` | `none` | Paired difference |
 |---|---|---|---|
-| Accuracy | 60.67 % | 59.76 % | **+0.90 pp** (13/15 folds) |
-| UAR | 47.01 % | 45.89 % | **+1.12 pp** (14/15 folds) |
+| Accuracy | 60.65 % | 59.80 % | **+0.85 pp** (28/30 folds, seed-level p = 0.002) |
+| UAR | 46.97 % | 46.02 % | **+0.95 pp** (29/30 folds, seed-level p = 0.001) |
 
-The effect is small and consistent in direction; three seeds are not enough to
-call it statistically established at the seed level. Full tables, statistics,
-caveats and reproduction commands are in [`docs/RESULTS.md`](docs/RESULTS.md).
+The effect is small but consistent and statistically supported at the seed
+level. Full tables, statistics, caveats and reproduction commands are in
+[`docs/RESULTS.md`](docs/RESULTS.md).
 
 A pilot on LIRIS-CSE (196 clips, 12 children) was inconclusive: the model
 overfits 12 identities too quickly for a ~1 pp feature effect to be measurable.
