@@ -438,7 +438,13 @@ def build_dataset(
 # Torch datasets
 # ---------------------------------------------------------------------------
 class SequenceDataset(Dataset):
-    """Sequences with light on-the-fly augmentation."""
+    """Sequences with light on-the-fly augmentation.
+
+    The arrays are kept as NumPy and converted per item. This keeps memory flat
+    for large caches: slicing the tensor per fold would duplicate the whole
+    corpus, which matters for 4x-upsampled datasets (hundreds of thousands of
+    sequences).
+    """
 
     def __init__(
         self,
@@ -446,22 +452,25 @@ class SequenceDataset(Dataset):
         labels: np.ndarray,
         augment: bool = False,
         seed: Optional[int] = None,
+        indices: Optional[np.ndarray] = None,
     ) -> None:
-        self.sequences = torch.as_tensor(sequences, dtype=torch.float32)
-        self.labels = torch.as_tensor(labels, dtype=torch.long)
+        self.sequences = np.asarray(sequences, dtype=np.float32)
+        self.labels = np.asarray(labels, dtype=np.int64)
+        self.indices = None if indices is None else np.asarray(indices, dtype=np.int64)
         self.augment = augment
         self.generator = None
         if seed is not None:
             self.generator = torch.Generator().manual_seed(seed)
 
     def __len__(self) -> int:
-        return int(self.sequences.shape[0])
+        return int(len(self.indices) if self.indices is not None else len(self.sequences))
 
     def __getitem__(self, index: int):
-        sequence = self.sequences[index]
+        row = int(self.indices[index]) if self.indices is not None else index
+        sequence = torch.from_numpy(self.sequences[row])
         if self.augment:
             sequence = self._augment(sequence)
-        return sequence, self.labels[index]
+        return sequence, int(self.labels[row])
 
     def _rand(self) -> float:
         return float(torch.rand(1, generator=self.generator).item())

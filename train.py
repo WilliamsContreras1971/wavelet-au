@@ -142,8 +142,9 @@ def build_loader(
     augment: bool,
     shuffle: bool,
     seed: int,
+    indices: Optional[np.ndarray] = None,
 ) -> DataLoader:
-    dataset = SequenceDataset(sequences, labels, augment=augment, seed=seed)
+    dataset = SequenceDataset(sequences, labels, augment=augment, seed=seed, indices=indices)
     generator = torch.Generator().manual_seed(seed)
     return DataLoader(
         dataset,
@@ -223,20 +224,22 @@ def cross_validate(
 
     for fold, (train_index, val_index) in enumerate(indices):
         train_loader = build_loader(
-            sequences[train_index],
-            labels[train_index],
+            sequences,
+            labels,
             args.batch_size,
             augment=not args.no_augment,
             shuffle=True,
             seed=args.seed + fold,
+            indices=train_index,
         )
         val_loader = build_loader(
-            sequences[val_index],
-            labels[val_index],
+            sequences,
+            labels,
             args.batch_size,
             augment=False,
             shuffle=False,
             seed=args.seed + fold,
+            indices=val_index,
         )
         model = build_model(sequences.shape[2], len(classes), model_config).to(device)
         result = fit(
