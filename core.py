@@ -418,7 +418,10 @@ def build_dataset(
             continue
         if len(packed) == 0:
             continue
-        sequences.append(packed)
+        # Keep the accumulator in float32: a 4x-upsampled corpus would otherwise
+        # hold two float64 copies (per-clip list + concatenation) and can trigger
+        # the system OOM killer.
+        sequences.append(packed.astype(np.float32, copy=False))
         labels.extend([label] * len(packed))
         used_files.extend([path.name] * len(packed))
         if groups_lookup:
