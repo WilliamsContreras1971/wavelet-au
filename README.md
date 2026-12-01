@@ -156,8 +156,10 @@ feature transform: same folds, same model, same schedule, only the axis changes.
 | UAR | 46.97 % | 46.02 % | **+0.95 pp** (29/30 folds, seed-level p = 0.001) |
 
 The effect is small but consistent and statistically supported at the seed
-level. On CK+, a near-ceiling corpus, the gain disappears (and is slightly
-negative for LSTM + attention); the effect is dataset-dependent. The ablation is
+level, and it depends on the encoder: with a plain GRU the DFEW gain is
+**+2.14 pp** accuracy / **+2.23 pp** UAR (3 seeds), about 2.5× the BiMamba gain.
+On CK+ and MMI (near-ceiling, random folds) the gain disappears or reverses, and
+LSTM + attention is never the backbone that benefits most. The ablation is
 compute-matched at the model level: both variants use 353 features, so training
 and inference cost the same. Full tables, statistics, caveats and reproduction
 commands are in [`docs/RESULTS.md`](docs/RESULTS.md).

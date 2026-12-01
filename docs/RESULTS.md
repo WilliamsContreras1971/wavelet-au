@@ -135,6 +135,75 @@ Caveat: if bands are concatenated without compression (or wavelet packets are
 used), the input width grows and the compute match is lost. This design avoids
 that by keeping exactly 16 coefficients per channel.
 
+## GRU on DFEW
+
+The GRU backbone (bidirectional, no attention) on the same official folds,
+10 fixed epochs, three seeds:
+
+| Seed | `temporal` acc / UAR | `none` acc / UAR | Δ acc | Δ UAR |
+|---|---|---|---|---|
+| 42 | 62.62 / 47.07 | 60.53 / 44.86 | +2.10 | +2.21 |
+| 1 | 62.88 / 47.23 | 60.61 / 44.92 | +2.27 | +2.31 |
+| 2 | 62.64 / 47.01 | 60.59 / 44.83 | +2.06 | +2.18 |
+| **Mean** | **62.71 / 47.10** | **60.58 / 44.87** | **+2.14 ± 0.11** | **+2.23 ± 0.07** |
+
+Seed-level t-test: p = 0.0009 (accuracy), p = 0.0003 (UAR). The effect is about
+2.5× larger than with BiMamba, and the GRU is also better in absolute terms on
+this benchmark. The simplest recurrent encoder is the one that benefits most
+from the wavelet.
+
+## MMI: backbone comparison
+
+205 clips after collapsing the two mirror captures, 6 classes, 7,946 sequences,
+`interp 4`, random 5-fold, seed 42, 10 fixed epochs.
+
+| Backbone | `temporal` acc / UAR | `none` acc / UAR | Δ acc | Δ UAR |
+|---|---|---|---|---|
+| BiMamba | **92.25 / 91.24** | 91.78 / 90.83 | +0.47 | +0.41 |
+| LSTM + attention | 86.12 / 84.36 | 88.86 / 87.61 | −2.74 | −3.25 |
+| GRU | 82.18 / 79.79 | 83.14 / 81.07 | −0.96 | −1.28 |
+
+On MMI the picture reverses: BiMamba is clearly the best backbone and the only
+one where the wavelet helps (slightly); the recurrent backbones lose with the
+temporal transform. Note that MMI is evaluated with a random clip-level split
+(not subject-disjoint) and a single seed, so these numbers are indicative and
+inflated; they are not comparable to cross-dataset protocols.
+
+## Cross-dataset view
+
+Δ (`temporal` − `none`) in percentage points:
+
+| Dataset | BiMamba | GRU | LSTM + attention |
+|---|---|---|---|
+| DFEW (official folds) | +0.85 / +0.95 | **+2.14 / +2.23** | not run (full) |
+| MMI (random folds) | **+0.47 / +0.41** | −0.96 / −1.28 | −2.74 / −3.25 |
+| CK+ (random folds) | −0.03 / +0.02 | not run | −0.98 / −1.20 |
+
+Absolute accuracy, `temporal` arm:
+
+| Dataset | BiMamba | GRU | LSTM + attention |
+|---|---|---|---|
+| DFEW | 60.65 | **62.71** | — |
+| MMI | **92.25** | 82.18 | 86.12 |
+| CK+ | **97.07** | — | 96.28 |
+
+The consolidated table is in
+[`results/cross_dataset_summary.csv`](../results/cross_dataset_summary.csv).
+
+**Reading.** The wavelet is not a universal win:
+
+* It helps on **DFEW**, the hard in-the-wild benchmark, and the gain is larger
+  for the encoder with the weakest temporal prior (GRU) and smaller for BiMamba.
+* It is flat or negative on **CK+** and **MMI**, both close to ceiling and both
+  evaluated with random (leaky) folds.
+* **LSTM + attention is never the backbone that benefits most.** This does not
+  support the hypothesis that the earlier Wavelet-LSTM differences were due to
+  the attention encoder being more sensitive to the wavelet.
+
+Caveats: MMI and CK+ use one seed and random clip-level folds; all backbones
+share one 10-epoch schedule (not tuned per backbone), so absolute rankings are
+indicative rather than definitive.
+
 ## LIRIS-CSE: an inconclusive pilot
 
 The same comparison on LIRIS-CSE (196 clips, 12 children, subject-grouped
@@ -157,10 +226,15 @@ can.
   the BiMamba encoder does most of the work, and the effect is ~1 pp.
 * They do **not** cover the legacy cross-channel packing on DFEW yet; that arm
   (`--axis channels`) is a pending ablation.
-* On CK+, a near-ceiling corpus, the temporal wavelet gives no gain for BiMamba
-  and a small loss for LSTM + attention. The effect is dataset-dependent.
+* On CK+ and MMI, near-ceiling corpora, the temporal wavelet gives no gain for
+  most backbones (and a small loss for LSTM + attention). The effect is
+  dataset-dependent.
+* On DFEW the gain is larger for GRU (+2.14 pp) than for BiMamba (+0.85 pp),
+  i.e. the encoder modulates how much the feature helps.
 * The ablation is compute-matched at the model level; the DWT adds ~35 ms per
   clip at preprocessing only.
+* MMI/CK+ results use a single seed and random fold splits; they are indicative,
+  not confirmatory.
 
 ## Environment
 
