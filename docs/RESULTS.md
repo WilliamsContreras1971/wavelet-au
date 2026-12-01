@@ -221,6 +221,37 @@ temporal transform. Note that MMI is evaluated with a random clip-level split
 (not subject-disjoint) and a single seed, so these numbers are indicative and
 inflated; they are not comparable to cross-dataset protocols.
 
+### Resolution and window sweep (MMI, GRU)
+
+Two separate sweeps. The first changes the interpolation factor with a fixed
+16-sample window (the real-time span shrinks as the factor grows). The second
+keeps the real-time span at ~0.53 s by scaling the window with the factor.
+Random 5-fold, seed 42, 10 fixed epochs, GRU.
+
+| Config | Interp | Window | Sequences | `temporal` acc / UAR | `none` acc / UAR | Δ acc | Δ UAR |
+|---|---|---|---|---|---|---|---|
+| i1w16 | 1x | 16 | 1,199 | 77.40 / 71.71 | 80.07 / 75.17 | −2.67 | −3.45 |
+| i2w16 | 2x | 16 | 3,470 | 80.61 / 76.97 | 83.20 / 80.41 | −2.59 | −3.44 |
+| i4w16 | 4x | 16 | 7,946 | 82.18 / 79.79 | 83.14 / 81.07 | −0.96 | −1.28 |
+| i2w32 | 2x | 32 | 3,060 | 84.05 / 80.86 | 86.24 / 83.72 | −2.19 | −2.86 |
+| i4w64 | 4x | 64 | 6,716 | 88.77 / 86.92 | 89.68 / 88.19 | −0.91 | −1.27 |
+
+Three observations:
+
+1. **On MMI the raw window beats the temporal wavelet at every configuration.**
+   The gap is largest at low resolution (−2.7 pp) and narrows to about −0.9 pp
+   with more samples per window, but never reverses.
+2. **Absolute performance is driven by context, not by the wavelet**: going from
+   a 16-sample window at 30 fps (~0.53 s) to a 64-sample window at 120 fps
+   (~0.53 s) raises accuracy by ~11 pp for both arms.
+3. **The "2x is enough" hypothesis is not supported here.** At fixed window,
+   accuracy rises from 1x to 2x to 4x; at constant real time, the larger window
+   wins. More samples per window help; the wavelet does not.
+
+This is a single seed with random clip-level folds, so it is indicative rather
+than confirmatory. It contrasts with DFEW, where the wavelet helped at 1x/16;
+the sign of the effect is corpus-dependent.
+
 ## Cross-dataset view
 
 Δ (`temporal` − `none`) in percentage points:
