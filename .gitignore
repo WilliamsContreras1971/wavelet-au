@@ -23,3 +23,5 @@ htmlcov/
 .vscode/
 .DS_Store
 *.log
+.vendor/
+.gdown_home/

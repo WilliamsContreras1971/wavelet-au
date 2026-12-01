@@ -12,8 +12,10 @@ Examples
 from __future__ import annotations
 
 import argparse
+import json
 import platform
 import sys
+from dataclasses import asdict
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -31,6 +33,7 @@ from core import (
     build_dataset,
     build_metadata,
     build_model,
+    canonical_key,
     classification_report_text,
     dump_json,
     fit,
@@ -46,6 +49,17 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--labels", default=None, help="CSV with file,label[,subject]")
     parser.add_argument("--out", required=True, help="output directory")
     parser.add_argument("--group-col", action="store_true", help="use the 'subject' column for grouped CV")
+    parser.add_argument(
+        "--fold-col",
+        default=None,
+        help="use a fixed column of the labels CSV (e.g. 'fold') as the fold assignment",
+    )
+    parser.add_argument("--cache", default=None, help="directory for a float32 sequence cache")
+    parser.add_argument(
+        "--prepare-only",
+        action="store_true",
+        help="build or load the cache and exit without training",
+    )
     parser.add_argument("--backbone", choices=("gru", "bimamba"), default="gru")
     parser.add_argument("--window", type=int, default=16)
     parser.add_argument("--seq-len", type=int, default=32)
@@ -138,6 +152,56 @@ def build_loader(
     )
 
 
+def load_or_build(args: argparse.Namespace, preprocess: PreprocessConfig):
+    """Build the sequence tensor once and cache it as float32."""
+    cache = Path(args.cache) if args.cache else None
+    meta_path = cache / "meta.json" if cache else None
+    expected = {
+        "preprocess": asdict(preprocess),
+        "labels": str(Path(args.labels).resolve()) if args.labels else None,
+        "data": str(Path(args.data).resolve()),
+    }
+    if cache and meta_path.exists():
+        meta = json.loads(meta_path.read_text())
+        if meta == expected and (cache / "X.npy").exists():
+            print(f"loading cache from {cache}")
+            sequences = np.load(cache / "X.npy")
+            labels = np.load(cache / "labels.npy", allow_pickle=True).tolist()
+            subjects = np.load(cache / "subjects.npy", allow_pickle=True).tolist()
+            files = np.load(cache / "files.npy", allow_pickle=True).tolist()
+            return sequences, labels, subjects, files
+
+    sequences, labels, subjects, files = build_dataset(
+        args.data, preprocess, labels_csv=args.labels
+    )
+    sequences = np.asarray(sequences, dtype=np.float32)
+
+    if cache:
+        cache.mkdir(parents=True, exist_ok=True)
+        np.save(cache / "X.npy", sequences)
+        np.save(cache / "labels.npy", np.asarray(labels, dtype=object))
+        np.save(cache / "subjects.npy", np.asarray(subjects, dtype=object))
+        np.save(cache / "files.npy", np.asarray(files, dtype=object))
+        meta_path.write_text(json.dumps(expected))
+        print(f"cache written to {cache}")
+    return sequences, labels, subjects, files
+
+
+def load_fold_map(labels_csv: str, fold_col: str):
+    import pandas as pd
+
+    frame = pd.read_csv(labels_csv)
+    lower = {str(column).lower(): column for column in frame.columns}
+    file_column = lower.get("file") or lower.get("csv_filename") or lower.get("filename")
+    fold_column = lower.get(fold_col.lower())
+    if file_column is None or fold_column is None:
+        raise ValueError(f"{labels_csv} needs a file column and a '{fold_col}' column")
+    return {
+        canonical_key(row[file_column]): int(row[fold_column])
+        for _, row in frame.iterrows()
+    }
+
+
 def cross_validate(
     sequences: np.ndarray,
     labels: np.ndarray,
@@ -227,9 +291,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     model_config = make_model_config(args, args.backbone)
     device = resolve_device(args.device, args.backbone)
 
-    sequences, label_names, subjects, files = build_dataset(
-        args.data, preprocess, labels_csv=args.labels
-    )
+    sequences, label_names, subjects, files = load_or_build(args, preprocess)
+    if args.prepare_only:
+        print(f"prepared {len(sequences)} sequences with input_dim={sequences.shape[2]}")
+        return 0
     encoder = LabelEncoder()
     labels = encoder.fit_transform(label_names)
     classes = [str(c) for c in encoder.classes_]
@@ -239,9 +304,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"classes: {classes}")
     print(f"device: {device} | backbone: {args.backbone} | axis: {preprocess.axis}")
 
-    if args.group_col and not subjects:
+    if args.fold_col:
+        fold_map = load_fold_map(args.labels, args.fold_col)
+        folds = np.asarray([fold_map[canonical_key(name)] for name in files])
+        indices = [
+            (np.where(folds != fold)[0], np.where(folds == fold)[0])
+            for fold in sorted(np.unique(folds))
+        ]
+        print(f"using fixed folds from column '{args.fold_col}': {sorted(np.unique(folds))}")
+    elif args.group_col and not subjects:
         print("warning: --group-col requested but the label file has no 'subject' column")
-    if args.group_col and subjects:
+        splitter = StratifiedKFold(n_splits=args.folds, shuffle=True, random_state=args.seed)
+        indices = list(splitter.split(np.zeros(len(labels)), labels))
+    elif args.group_col and subjects:
         splitter = StratifiedGroupKFold(n_splits=args.folds, shuffle=True, random_state=args.seed)
         indices = list(splitter.split(np.zeros(len(labels)), labels, np.asarray(subjects)))
     else:
@@ -254,7 +329,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     cv = cross_validate(sequences, labels, classes, indices, args, model_config, device)
     summary = cv["summary"]
     print(
-        f"\nCV ({args.folds}-fold): "
+        f"\nCV ({len(indices)}-fold): "
         f"acc {summary['accuracy']['mean']:.4f} ± {summary['accuracy']['std']:.4f} | "
         f"uar {summary['uar']['mean']:.4f} ± {summary['uar']['std']:.4f} | "
         f"f1 {summary['f1_weighted']['mean']:.4f} ± {summary['f1_weighted']['std']:.4f}"

@@ -28,6 +28,7 @@ import torch.nn as nn
 from scipy.interpolate import Akima1DInterpolator
 from sklearn.metrics import accuracy_score, classification_report, f1_score, recall_score
 from torch.utils.data import DataLoader, Dataset
+from tqdm import tqdm
 
 __version__ = "0.1.0"
 
@@ -370,7 +371,7 @@ def build_dataset(
     subjects: List[str] = []
     used_files: List[str] = []
 
-    for path in files:
+    for path in tqdm(files, desc="Packing descriptor files", unit="file"):
         if labels_lookup:
             label = labels_lookup.get(canonical_key(path.name))
             if label is None:

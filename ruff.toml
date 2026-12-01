@@ -4,3 +4,5 @@ target-version = "py39"
 [lint]
 select = ["E", "F", "I", "W"]
 ignore = ["E501"]
+
+exclude = [".vendor", ".gdown_home"]
