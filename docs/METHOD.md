@@ -59,6 +59,9 @@ Two backbones share the same input projection and the same four-layer MLP head
 * **BiMamba**: four residual bidirectional Mamba blocks (`d_model=96`,
   `d_state=16`, `d_conv=4`, `expand=2`). Requires a CUDA build of PyTorch and
   the compiled `mamba-ssm` kernels.
+* **GRU + attention pooling** (`--backbone gru_attn`): the same bidirectional
+  GRU as above, but the 32 steps are combined with a learned softmax weighting
+  instead of a mean. Isolates attention pooling from the multi-head block.
 * **LSTM + attention** (`--backbone lstm_attn`): the encoder of the earlier
   Wavelet-LSTM work, reimplemented in PyTorch. Input -> LSTM(128) -> post-norm
   self-attention block (4 heads, FFN 64) -> additive attention pooling -> the

@@ -82,7 +82,7 @@ class PreprocessConfig:
 class ModelConfig:
     """Classifier architecture."""
 
-    backbone: str = "gru"  # "gru" | "bimamba" | "lstm_attn"
+    backbone: str = "gru"  # "gru" | "gru_attn" | "bimamba" | "lstm_attn"
     d_model: int = 96
     n_layers: int = 4
     d_state: int = 16
@@ -97,8 +97,10 @@ class ModelConfig:
     head_dims: Tuple[int, int, int] = (128, 64, 32)
 
     def validate(self) -> None:
-        if self.backbone not in ("gru", "bimamba", "lstm_attn"):
-            raise ValueError("backbone must be 'gru', 'bimamba' or 'lstm_attn'")
+        if self.backbone not in ("gru", "gru_attn", "bimamba", "lstm_attn"):
+            raise ValueError(
+                "backbone must be 'gru', 'gru_attn', 'bimamba' or 'lstm_attn'"
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -577,6 +579,39 @@ class GRUClassifier(nn.Module):
         return self.head(self.norm(x).mean(dim=1))
 
 
+class GRUAttentionClassifier(nn.Module):
+    """Bidirectional GRU with additive attention pooling.
+
+    Same encoder as :class:`GRUClassifier`; the only change is that the 32 steps
+    are combined with a learned softmax weighting instead of a plain mean. This
+    isolates the effect of attention pooling without the multi-head block of the
+    LSTM model.
+    """
+
+    def __init__(self, input_dim: int, n_classes: int, config: ModelConfig) -> None:
+        super().__init__()
+        self.proj_in = nn.Linear(input_dim, config.d_model)
+        self.gru = nn.GRU(
+            input_size=config.d_model,
+            hidden_size=config.gru_hidden,
+            num_layers=config.gru_layers,
+            batch_first=True,
+            bidirectional=True,
+            dropout=config.dropout if config.gru_layers > 1 else 0.0,
+        )
+        self.norm = nn.LayerNorm(2 * config.gru_hidden)
+        self.pool_score = nn.Linear(2 * config.gru_hidden, 1)
+        self.head = build_head(2 * config.gru_hidden, n_classes, config)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.proj_in(x)
+        x, _ = self.gru(x)
+        x = self.norm(x)
+        scores = torch.tanh(self.pool_score(x)).squeeze(-1)
+        weights = torch.softmax(scores, dim=1).unsqueeze(-1)
+        return self.head((x * weights).sum(dim=1))
+
+
 class AttentionBlock(nn.Module):
     """Post-norm self-attention plus feed-forward block (paper 2 layout).
 
@@ -642,6 +677,8 @@ def build_model(input_dim: int, n_classes: int, config: ModelConfig) -> nn.Modul
         return BiMambaClassifier(input_dim, n_classes, config)
     if config.backbone == "lstm_attn":
         return LSTMAttentionClassifier(input_dim, n_classes, config)
+    if config.backbone == "gru_attn":
+        return GRUAttentionClassifier(input_dim, n_classes, config)
     return GRUClassifier(input_dim, n_classes, config)
 
 

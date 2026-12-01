@@ -60,7 +60,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="build or load the cache and exit without training",
     )
-    parser.add_argument("--backbone", choices=("gru", "bimamba", "lstm_attn"), default="gru")
+    parser.add_argument("--backbone", choices=("gru", "gru_attn", "bimamba", "lstm_attn"), default="gru")
     parser.add_argument("--window", type=int, default=16)
     parser.add_argument("--seq-len", type=int, default=32)
     parser.add_argument("--stride", type=int, default=8)

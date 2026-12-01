@@ -215,6 +215,14 @@ def test_lstm_attention_forward_on_cpu():
     assert 300_000 < sum(p.numel() for p in model.parameters()) < 500_000
 
 
+def test_gru_attention_forward_on_cpu():
+    model = build_model(353, 3, ModelConfig(backbone="gru_attn"))
+    model.eval()
+    with torch.no_grad():
+        logits = model(torch.randn(4, 32, 353))
+    assert logits.shape == (4, 3)
+
+
 def test_dataset_augmentation_preserves_timestamp_channel():
     sequences = np.ones((4, 32, 353), dtype=np.float32)
     labels = np.zeros(4, dtype=int)
