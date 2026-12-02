@@ -69,6 +69,13 @@ features; what matters is the **duration** of the 16-frame window. At 30 fps and
 `--interp 1`, a window spans ~0.53 s; at `--interp 4` it corresponds to ~0.13 s
 of original video. Document the setting you use when comparing runs.
 
+## Example clips
+
+`examples/own_clips/` contains six short descriptor tables recorded by the
+repository author, published with consent under CC BY-NC 4.0. They contain no
+images, videos or identifiers. They exist only so that `demo_predic.py` can be
+tried without a dataset; they are not a benchmark and not part of any corpus.
+
 ## Extraction
 
 ```bash

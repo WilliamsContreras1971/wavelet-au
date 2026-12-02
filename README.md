@@ -121,6 +121,10 @@ python predict.py --model runs/demo/model.pth --data data/synthetic \
 python demo_predic.py --model runs/demo/model.pth \
     --data data/synthetic/happiness_000.csv
 
+# 3c. Try the published demo checkpoint on the author's own example clips
+python demo_predic.py --model models/mmi_gru_temporal.pth \
+    --data examples/own_clips
+
 # 4. Extract AU+VA from your own videos
 python extract.py /path/to/videos -o data/my_extractions --min-face-ratio 0.05
 ```
@@ -207,7 +211,8 @@ bidirectional-GRU checkpoint (562 KB, 141,670 parameters) for trying
 `demo_predic.py` without training anything. It was trained on MMI descriptors
 (Py-Feat 2.1.1, 205 clips, 6 classes) and reaches 82.18 % accuracy / 79.79 % UAR
 under random 5-fold cross-validation, which is a sanity check, not a
-subject-independent result.
+subject-independent result. Six short clips recorded by the author are included
+in [`examples/own_clips/`](examples/own_clips/) for a ready-to-run demo.
 
 The checkpoint is distributed under **CC BY-NC 4.0** (non-commercial, with
 attribution); the **code remains Apache-2.0**. No images, videos or AU tables

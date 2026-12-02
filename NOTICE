@@ -23,6 +23,13 @@ No dataset images, videos, frames or extracted descriptor tables are included.
 Use of anything derived from MMI remains subject to the MMI terms obtained from
 its providers.
 
+## Example data
+
+`examples/own_clips/*.csv` are six short descriptor tables recorded by the
+repository author, published with consent under CC BY-NC 4.0 (see
+`examples/own_clips/LICENSE`). They contain no images, videos, names or subject
+identifiers, and no third-party participants.
+
 ## Datasets
 
 No dataset is redistributed. See `docs/DATA.md` for access conditions.
