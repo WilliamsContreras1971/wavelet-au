@@ -254,9 +254,12 @@ def test_demo_summary_format():
     probabilities = np.array([0.048, 0.045, 0.219, 0.031, 0.042, 0.615])
     text = format_summary("clip.csv", 36, classes, probabilities)
     lines = text.splitlines()
-    assert lines[0] == "clip.csv | 36 secuencias | Surprise (0,615)"
-    assert "Surprise 0,615" not in lines[1]
-    assert lines[1].startswith("  Anger 0,048")
+    assert lines[0] == "clip.csv | 36 sequences | Surprise (0.615)"
+    assert "Surprise 0.615" not in lines[1]
+    assert lines[1].startswith("  Anger 0.048")
+
+    comma = format_summary("clip.csv", 36, classes, probabilities, decimal="comma")
+    assert comma.splitlines()[0] == "clip.csv | 36 sequences | Surprise (0,615)"
 
 
 def test_checkpoint_roundtrip(tmp_path):
