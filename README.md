@@ -5,7 +5,7 @@ A small, self-contained toolkit for **wavelet decomposition of facial Action Uni
 (BiMamba or GRU) and a Py-Feat extractor.
 
 
-<img width="322" height="175" alt="AU_Wavelet" src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" />
+<img width="644" height="351" alt="AU_Wavelet" src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" />
 
 
 
