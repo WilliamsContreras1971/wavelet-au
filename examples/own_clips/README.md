@@ -5,14 +5,17 @@ tables so that `demo_predic.py` can be tried without downloading a dataset.
 
 ## What is here
 
-| File | Rows | Sequences (window 16, stride 8, seq 32) |
-|---|---|---|
-| `1.csv` | 82 | 35 |
-| `2.csv` | 25 | 6 |
-| `3.csv` | 49 | 18 |
-| `4.csv` | 28 | 8 |
-| `5.csv` | 86 | 37 |
-| `6.csv` | 26 | 7 |
+| File | Was | Rows | Sequences (window 16, stride 8, seq 32) |
+|---|---|---|---|
+| `anger.csv` | `3.csv` | 49 | 18 |
+| `disgust.csv` | `2.csv` | 25 | 6 |
+| `fear.csv` | `4.csv` | 28 | 8 |
+| `happiness.csv` | `5.csv` | 86 | 37 |
+| `surprise_1.csv` | `1.csv` | 82 | 35 |
+| `surprise_2.csv` | `6.csv` | 26 | 7 |
+
+File names follow the intended emotion of each clip; `surprise_1` and
+`surprise_2` are two different surprise clips.
 
 Each CSV contains the standard Py-Feat `Detectorv2` descriptor columns
 (20 AUs, gaze pitch/yaw/angle, valence and arousal) and one row per frame.

@@ -3,7 +3,7 @@
 Unlike ``predict.py`` (which writes a full CSV), this script prints one summary
 block per descriptor file, for quick demos:
 
-    5.csv | 37 sequences | Happiness (0.710)
+    happiness.csv | 37 sequences | Happiness (0.710)
       Anger 0.015 · Disgust 0.019 · Fear 0.090 · Sadness 0.016 · Surprise 0.150
 
 Usage

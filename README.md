@@ -64,7 +64,7 @@ python demo_predic.py --model models/mmi_gru_temporal.pth --data examples/own_cl
 Expected output (one block per clip):
 
 ```
-5.csv | 37 sequences | Happiness (0.710)
+happiness.csv | 37 sequences | Happiness (0.710)
   Anger 0.015 · Disgust 0.019 · Fear 0.090 · Sadness 0.016 · Surprise 0.150
 ```
 
