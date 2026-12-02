@@ -36,3 +36,39 @@ references:
     year: 2025
     doi: "10.1145/3746270.3760236"
     notes: "Origin of the wavelet-AU formulation implemented here."
+  - type: conference-paper
+    title: "Web-based database for facial expression analysis"
+    authors:
+      - family-names: "Pantic"
+        given-names: "Maja"
+      - family-names: "Valstar"
+        given-names: "Michel"
+      - family-names: "Rademaker"
+        given-names: "Ron"
+      - family-names: "Maat"
+        given-names: "Ludo"
+    conference:
+      name: "IEEE International Conference on Multimedia and Expo (ICME)"
+      location: "Amsterdam, The Netherlands"
+    year: 2005
+    doi: "10.1109/ICME.2005.1521424"
+    notes: "MMI Facial Expression Database; source of the descriptor tables used for the demo checkpoint."
+  - type: article
+    title: "Py-Feat: Python facial expression analysis toolbox"
+    authors:
+      - family-names: "Cheong"
+        given-names: "Jin Hyun"
+      - family-names: "Jolly"
+        given-names: "Eshin"
+      - family-names: "Xie"
+        given-names: "Tiankang"
+      - family-names: "Byrne"
+        given-names: "Sophie"
+      - family-names: "Chang"
+        given-names: "Luke J."
+    journal: "Affective Science"
+    volume: 4
+    pages: "781-796"
+    year: 2023
+    doi: "10.1007/s42761-023-00191-4"
+    notes: "Detectorv2 used to extract the 20 AUs, gaze and valence/arousal."

@@ -28,3 +28,6 @@ htmlcov/
 
 # Local example clips: dataset derivatives, never committed.
 examples/*.csv
+
+# The only distributed weight: the small demo checkpoint.
+!models/*.pth

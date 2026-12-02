@@ -200,6 +200,20 @@ commands are in [`docs/RESULTS.md`](docs/RESULTS.md).
 A pilot on LIRIS-CSE (196 clips, 12 children) was inconclusive: the model
 overfits 12 identities too quickly for a ~1 pp feature effect to be measurable.
 
+## Pretrained demo model
+
+[`models/mmi_gru_temporal.pth`](models/mmi_gru_temporal.pth) is a small
+bidirectional-GRU checkpoint (562 KB, 141,670 parameters) for trying
+`demo_predic.py` without training anything. It was trained on MMI descriptors
+(Py-Feat 2.1.1, 205 clips, 6 classes) and reaches 82.18 % accuracy / 79.79 % UAR
+under random 5-fold cross-validation, which is a sanity check, not a
+subject-independent result.
+
+The checkpoint is distributed under **CC BY-NC 4.0** (non-commercial, with
+attribution); the **code remains Apache-2.0**. No images, videos or AU tables
+are included. See [`models/README.md`](models/README.md) for the model card,
+limitations and required citations (MMI, Py-Feat).
+
 ## Computational cost and memory
 
 The two feature axes produce the same 353 inputs, so the model, FLOPs and
@@ -228,10 +242,15 @@ overwrites another configuration.
 
 ## What is not included
 
-- No datasets, no extracted CSVs, no trained weights.
+- No datasets and no extracted CSVs. The only weight distributed is the
+  small non-commercial demo checkpoint in `models/`; all other checkpoints
+  stay out of the repository.
 - No fine-tuning, ensemble or fusion code: this repository is deliberately a
   single-dataset toolkit.
 
 ## Licence
 
-Apache-2.0. See [`LICENSE`](LICENSE).
+Code: **Apache-2.0** (see [`LICENSE`](LICENSE)).
+The demo checkpoint `models/mmi_gru_temporal.pth` is **CC BY-NC 4.0**
+(see [`models/LICENSE-CC-BY-NC-4.0.txt`](models/LICENSE-CC-BY-NC-4.0.txt));
+the rest of the weights are not distributed.
