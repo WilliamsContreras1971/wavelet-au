@@ -16,8 +16,9 @@ A compact, self-contained toolkit to **train your own model** (`.pth`) and
 valence/arousal (V-A) extracted with Py-Feat. A sequence classifier (BiMamba,
 LSTM or GRU) sits on top of the wavelet features.
 
-**16 frames is enough** (≈0.53 s at 30 fps) · **6 basic emotions** · **GRU, LSTM
-or BiMamba** · **CPU or GPU** · **no dataset download**
+**16-frame window** (≈0.13 s after the 4× upscale) · **6 basic emotions in the
+demo model** · **GRU, LSTM or BiMamba** · **CPU or GPU (BiMamba needs CUDA)** ·
+**no dataset download**
 
 The point of the repository is the feature stage: for every AU trajectory, a
 four-level Haar DWT is computed **along time** over a 16-frame window, giving 16
