@@ -8,7 +8,10 @@
 [![tests](https://github.com/WilliamsContreras1971/wavelet-au/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/WilliamsContreras1971/wavelet-au/actions/workflows/tests.yml)
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" width="520" alt="Wavelet-AU: four-level Haar DWT along time over AU and valence/arousal trajectories">
+  <img src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" width="520" alt="Figure 1: wavelet and LSTM pipeline for Action Unit sequences">
+  <br>
+  <em>Figure 1. Wavelet and LSTM pipeline for Action Unit sequences
+  (Contreras-Higuera et al., 2025, Fig. 1). © ACM 2025.</em>
 </p>
 
 A compact, self-contained toolkit to **train your own model** (`.pth`) and
@@ -111,6 +114,7 @@ wavelet-au/
 - [Pretrained demo model](#pretrained-demo-model)
 - [Computational cost and memory](#computational-cost-and-memory)
 - [What is not included](#what-is-not-included)
+- [References](#references)
 - [Licence](#licence)
 
 ## Installation
@@ -207,7 +211,12 @@ python extract.py /path/to/videos -o data/my_extractions --min-face-ratio 0.05
 
 ## The wavelet contract
 
-<img width="418" height="433" alt="Haar wavelet decomposition of an AU trajectory" src="https://github.com/user-attachments/assets/5a091175-c9ea-48e7-af67-d8b9bdff4a0c" />
+<p align="center">
+  <img width="418" height="433" alt="Figure 2: temporal wavelet decomposition of an AU trajectory" src="https://github.com/user-attachments/assets/5a091175-c9ea-48e7-af67-d8b9bdff4a0c">
+  <br>
+  <em>Figure 2. Temporal wavelet decomposition of Action Unit trajectories
+  (Contreras-Higuera, n.d., Fig. 2).</em>
+</p>
 
 | Setting | Value | Meaning |
 |---|---|---|
@@ -330,6 +339,18 @@ overwrites another configuration.
   stay out of the repository.
 - No fine-tuning, ensemble or fusion code: this repository is deliberately a
   single-dataset toolkit.
+
+## References
+
+[1] W. Contreras-Higuera, L. C. Lanna, C. Ventura, "High-Fidelity Temporal
+Modeling of Facial Expression: A Wavelet and LSTM Approach on Action Units
+Sequences," in *International Workshop on Multimodal and Responsible Affective
+Computing (MRAC)*. Association for Computing Machinery, 2025, pp. 137–145.
+doi: [10.1145/3746270.3760236](https://doi.org/10.1145/3746270.3760236).
+
+[2] W. Contreras-Higuera, "Cross-Dataset Temporal Ensembling of Bidirectional
+Mamba Models for Subject-Independent Childhood Facial Emotion Recognition,"
+manuscript, n.d.
 
 ## Licence
 
