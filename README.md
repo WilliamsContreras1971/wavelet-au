@@ -1,4 +1,6 @@
-<img width="418" height="433" alt="wavelet_descoposition" src="https://github.com/user-attachments/assets/25405bb6-2b32-4d64-86a1-cbaece4f41bf" />
+<img width="206" height="316" alt="wavelet_descoposition" src="https://github.com/user-attachments/assets/25405bb6-2b32-4d64-86a1-cbaece4f41bf" />
+
+
 # Wavelet-AU
 
 **Temporal wavelet features for facial Action Unit (AU) and valence/arousal (VA) sequences.**
