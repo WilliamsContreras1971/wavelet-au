@@ -3,8 +3,8 @@
 Unlike ``predict.py`` (which writes a full CSV), this script prints one summary
 block per descriptor file, for quick demos:
 
-    5.csv | 37 secuencias | Happiness (0,710)
-      Anger 0,015 · Disgust 0,019 · Fear 0,090 · Sadness 0,016 · Surprise 0,150
+    5.csv | 37 sequences | Happiness (0.710)
+      Anger 0.015 · Disgust 0.019 · Fear 0.090 · Sadness 0.016 · Surprise 0.150
 
 Usage
 -----
@@ -31,7 +31,7 @@ from core import (
 )
 
 
-def fmt(value: float, decimals: int = 3, decimal: str = "comma") -> str:
+def fmt(value: float, decimals: int = 3, decimal: str = "point") -> str:
     """Format a probability, with a comma or a point as decimal separator."""
     text = f"{value:.{decimals}f}"
     return text.replace(".", ",") if decimal == "comma" else text
@@ -42,13 +42,13 @@ def format_summary(
     n_sequences: int,
     classes: Sequence[str],
     probabilities: np.ndarray,
-    decimal: str = "comma",
+    decimal: str = "point",
 ) -> str:
     """Build the two-line summary block for one file."""
     probabilities = np.asarray(probabilities, dtype=float)
     top = int(np.argmax(probabilities))
     head = (
-        f"{name} | {n_sequences} secuencias | {classes[top]} "
+        f"{name} | {n_sequences} sequences | {classes[top]} "
         f"({fmt(probabilities[top], 3, decimal)})"
     )
     # The predicted class is already in the headline; list the rest so the
@@ -80,8 +80,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--decimal",
         choices=("comma", "point"),
-        default="comma",
-        help="decimal separator in the printed summary (default: comma)",
+        default="point",
+        help="decimal separator in the printed summary (default: point)",
     )
     return parser.parse_args(argv)
 
@@ -107,7 +107,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     for path in files:
         sequences = csv_to_sequences(path, preprocess)
         if len(sequences) == 0:
-            print(f"{path.name} | demasiado corto, omitido")
+            print(f"{path.name} | too short, skipped")
             continue
         probabilities = predict_probabilities(model, sequences, device, args.batch_size)
         mean = probabilities.mean(axis=0)
@@ -122,7 +122,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         output = Path(args.out)
         output.parent.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(rows).to_csv(output, index=False)
-        print(f"\nTabla completa: {output}")
+        print(f"\nFull table: {output}")
 
     return 0
 

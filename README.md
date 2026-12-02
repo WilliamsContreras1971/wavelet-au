@@ -1,19 +1,23 @@
 # Wavelet-AU
 
-**Temporal wavelet features for facial Action Unit (AU) and valence/arousal (VA) sequences.**
+**Train your own model and predict facial emotions from short clips.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB.svg)](https://www.python.org/)
 [![PyTorch 2.1.2](https://img.shields.io/badge/PyTorch-2.1.2-EE4C2C.svg)](https://pytorch.org/)
 [![tests](https://github.com/WilliamsContreras1971/wavelet-au/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/WilliamsContreras1971/wavelet-au/actions/workflows/tests.yml)
 
-<img width="418" height="433" alt="wavelet_descoposition" src="https://github.com/user-attachments/assets/5a091175-c9ea-48e7-af67-d8b9bdff4a0c" />
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" width="520" alt="Wavelet-AU: four-level Haar DWT along time over AU and valence/arousal trajectories">
+</p>
 
+A compact, self-contained toolkit to **train your own model** (`.pth`) and
+**predict facial emotions** from short clips, using Action Units (FACS) and
+valence/arousal (V-A) extracted with Py-Feat. A sequence classifier (BiMamba,
+LSTM or GRU) sits on top of the wavelet features.
 
-A small, self-contained toolkit for **wavelet decomposition of facial Action Unit
-(AU) and valence/arousal (VA) trajectories**, with a sequence classifier
-(BiMamba, LSTM or GRU) and a Py-Feat extractor.
-
+**16 frames is enough** (≈0.53 s at 30 fps) · **6 basic emotions** · **GRU, LSTM
+or BiMamba** · **CPU or GPU** · **no dataset download**
 
 The point of the repository is the feature stage: for every AU trajectory, a
 four-level Haar DWT is computed **along time** over a 16-frame window, giving 16
@@ -22,9 +26,23 @@ coefficients per channel. With 20 AUs + valence + arousal this is
 particular dataset, paper or experiment: you bring a folder of descriptor CSVs
 and a label file, and you get a trained model plus cross-validated metrics.
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" width="520" alt="Wavelet-AU: four-level Haar DWT along time over AU and valence/arousal trajectories">
-</p>
+## How it works
+
+Training and inference share the same preprocessing: Py-Feat extracts the Action
+Units and valence/arousal, the trajectory is upsampled 4x with Akima
+interpolation, and the Haar DWT turns each 16-frame window into 16 coefficients
+per channel. Only the last step differs.
+
+```
+TRAINING
+  video dataset -> AU + V-A extraction (Py-Feat) -> Akima upscale 4x
+                -> Haar DWT, 16-frame windows -> train / validate
+                -> GRU . LSTM . BiMamba -> model.pth
+
+INFERENCE
+  subject video -> AU + V-A extraction (Py-Feat) -> Akima upscale 4x
+                -> Haar DWT, 16-frame windows -> model.pth -> emotion
+```
 
 ## Try it
 
@@ -42,9 +60,25 @@ python demo_predic.py --model models/mmi_gru_temporal.pth --data examples/own_cl
 Expected output (one block per clip):
 
 ```
-5.csv | 37 secuencias | Happiness (0,710)
-  Anger 0,015 · Disgust 0,019 · Fear 0,090 · Sadness 0,016 · Surprise 0,150
+5.csv | 37 sequences | Happiness (0.710)
+  Anger 0.015 · Disgust 0.019 · Fear 0.090 · Sadness 0.016 · Surprise 0.150
 ```
+
+The checkpoint is self-describing: `predict.py` and `demo_predic.py` read the
+window, the interpolation factor and the class list from its metadata, so there
+are no flags to repeat and no configuration to keep in sync.
+
+## Train your own model
+
+```bash
+python train.py --data your_folder --labels labels.csv --backbone gru --out runs/mine
+python predict.py --model runs/mine/model.pth --data your_folder --out predictions.csv
+```
+
+`train.py` runs 5-fold cross-validation and then fits a final model on 100 % of
+the data. See the [data contract](#data-contract) for the expected CSV layout.
+
+## Repository layout
 
 ```
 wavelet-au/
@@ -61,7 +95,10 @@ wavelet-au/
 
 ## Contents
 
+- [How it works](#how-it-works)
 - [Try it](#try-it)
+- [Train your own model](#train-your-own-model)
+- [Repository layout](#repository-layout)
 - [Installation](#installation)
 - [Data contract](#data-contract)
 - [Quick start](#quick-start)
@@ -70,6 +107,7 @@ wavelet-au/
 - [Fixed-epoch mode](#fixed-epoch-mode)
 - [Cross-validation and leakage](#cross-validation-and-leakage)
 - [Results](#results)
+- [Pretrained demo model](#pretrained-demo-model)
 - [Computational cost and memory](#computational-cost-and-memory)
 - [What is not included](#what-is-not-included)
 - [Licence](#licence)
@@ -167,6 +205,8 @@ python extract.py /path/to/videos -o data/my_extractions --min-face-ratio 0.05
 ```
 
 ## The wavelet contract
+
+<img width="418" height="433" alt="Haar wavelet decomposition of an AU trajectory" src="https://github.com/user-attachments/assets/5a091175-c9ea-48e7-af67-d8b9bdff4a0c" />
 
 | Setting | Value | Meaning |
 |---|---|---|
