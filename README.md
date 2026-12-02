@@ -8,10 +8,10 @@
 [![tests](https://github.com/WilliamsContreras1971/wavelet-au/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/WilliamsContreras1971/wavelet-au/actions/workflows/tests.yml)
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" width="520" alt="Figure 1: wavelet and LSTM pipeline for Action Unit sequences">
+  <img src="https://github.com/user-attachments/assets/5a091175-c9ea-48e7-af67-d8b9bdff4a0c" width="418" alt="Figure 1: temporal wavelet decomposition of Action Unit sequences, sample AU12">
   <br>
-  <em>Figure 1. Wavelet and LSTM pipeline for Action Unit sequences
-  (Contreras-Higuera et al., 2025, Fig. 1). © ACM 2025.</em>
+  <em>Figure 1. Temporal wavelet decomposed Action Unit sequences: sample AU12
+  (Contreras-Higuera et al., 2025). © ACM 2025.</em>
 </p>
 
 A compact, self-contained toolkit to **train your own model** (`.pth`) and
@@ -211,13 +211,6 @@ python extract.py /path/to/videos -o data/my_extractions --min-face-ratio 0.05
 
 ## The wavelet contract
 
-<p align="center">
-  <img width="418" height="433" alt="Figure 2: temporal wavelet decomposition of an AU trajectory" src="https://github.com/user-attachments/assets/5a091175-c9ea-48e7-af67-d8b9bdff4a0c">
-  <br>
-  <em>Figure 2. Temporal wavelet decomposition of Action Unit trajectories
-  (Contreras-Higuera, n.d., Fig. 2).</em>
-</p>
-
 | Setting | Value | Meaning |
 |---|---|---|
 | `--window` | 16 frames | temporal window; `16 = 2^4` |
@@ -231,6 +224,13 @@ coefficients; 22 channels → 352; plus one normalised timestamp → **353**.
 `--axis none` flattens the raw 16 × 22 window and also gives 353 features, which
 makes it a fair ablation of the wavelet itself. `--axis channels` reproduces the
 legacy channel-axis transform (385 features) and is kept only for comparison.
+
+<p align="center">
+  <img width="560" alt="Figure 2: wavelet decomposition of an Action Unit trajectory" src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0">
+  <br>
+  <em>Figure 2. Wavelet decomposition of an Action Unit trajectory
+  (Contreras-Higuera, n.d.).</em>
+</p>
 
 The test suite asserts that:
 
