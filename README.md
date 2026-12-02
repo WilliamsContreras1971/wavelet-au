@@ -1,5 +1,8 @@
 # Wavelet-AU
 
+<img width="322" height="175" alt="AU_Wavelet" src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" />
+
+
 A small, self-contained toolkit for **wavelet decomposition of facial Action Unit
 (AU) and valence/arousal (VA) trajectories**, with a sequence classifier
 (BiMamba or GRU) and a Py-Feat extractor.
