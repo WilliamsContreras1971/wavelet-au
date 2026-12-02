@@ -26,19 +26,42 @@ and a label file, and you get a trained model plus cross-validated metrics.
   <img src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" width="520" alt="Wavelet-AU: four-level Haar DWT along time over AU and valence/arousal trajectories">
 </p>
 
+## Try it
+
+CPU only, no dataset download: install the minimal environment and run the
+published demo checkpoint on the author's own example clips.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-gru.txt
+
+python demo_predic.py --model models/mmi_gru_temporal.pth --data examples/own_clips
+```
+
+Expected output (one block per clip):
+
+```
+5.csv | 37 secuencias | Happiness (0,710)
+  Anger 0,015 · Disgust 0,019 · Fear 0,090 · Sadness 0,016 · Surprise 0,150
+```
+
 ```
 wavelet-au/
 ├── core.py        # features, dataset, models, metrics, checkpointing
 ├── train.py       # CSV folder + labels -> model.pth + metrics.json
 ├── predict.py     # model.pth + CSV folder -> predictions.csv
+├── demo_predic.py # compact, human-readable predictions
 ├── extract.py     # Py-Feat extractor with main-face filtering
+├── models/        # small non-commercial demo checkpoint + model card
+├── examples/      # synthetic generator + own example clips
 ├── tests/         # wavelet correctness, shapes, GRU forward, metrics
-├── examples/      # synthetic data generator
 └── docs/          # method, data contract
 ```
 
 ## Contents
 
+- [Try it](#try-it)
 - [Installation](#installation)
 - [Data contract](#data-contract)
 - [Quick start](#quick-start)

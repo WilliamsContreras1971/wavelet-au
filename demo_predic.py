@@ -3,13 +3,13 @@
 Unlike ``predict.py`` (which writes a full CSV), this script prints one summary
 block per descriptor file, for quick demos:
 
-    S001-100_pyfeat-1.csv | 36 secuencias | Surprise (0,615)
-      Anger 0,048 · Disgust 0,045 · Fear 0,219 · Happiness 0,031 · Sadness 0,042
+    5.csv | 37 secuencias | Happiness (0,710)
+      Anger 0,015 · Disgust 0,019 · Fear 0,090 · Sadness 0,016 · Surprise 0,150
 
 Usage
 -----
-    python demo_predic.py --model runs/mmi_gru_temporal/model.pth \
-        --data examples/S001-100_pyfeat-1.csv
+    python demo_predic.py --model models/mmi_gru_temporal.pth \
+        --data examples/own_clips
 """
 
 from __future__ import annotations
