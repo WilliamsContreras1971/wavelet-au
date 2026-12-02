@@ -53,18 +53,32 @@ wavelet-au/
 
 ## Installation
 
+### Minimal CPU setup (GRU, demos)
+
+The default backbone is a GRU and runs on CPU. One command installs everything
+needed for training, inference and the demo:
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-
-# CPU build (enough for the default GRU backbone)
-pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cpu
-
-pip install -r requirements.txt
+pip install -r requirements-gru.txt
 ```
+
+That file pins a CPU build of PyTorch plus the runtime libraries. It does **not**
+install `mamba-ssm`, so the BiMamba backbone stays unavailable; everything else
+(GRU, GRU+attention, `predict.py`, `demo_predic.py`, the tests) works.
+
+### Full setup (BiMamba)
 
 For the BiMamba backbone you need a CUDA build of PyTorch and the compiled
 Mamba kernels:
+
+```bash
+pip install torch==2.1.2 torchvision==0.16.2 torchaudio==2.1.2 \
+    --index-url https://download.pytorch.org/whl/cu121
+pip install -r requirements.txt
+```
+
 
 ```bash
 pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cu121

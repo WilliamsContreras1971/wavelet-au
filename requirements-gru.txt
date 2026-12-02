@@ -1,0 +1,19 @@
+# Minimal CPU-only environment for the GRU backbones and the demo scripts.
+#
+#   python -m venv .venv
+#   source .venv/bin/activate
+#   pip install -r requirements-gru.txt
+#
+# This is enough to run:
+#   - train.py --backbone gru / gru_attn
+#   - predict.py
+#   - demo_predic.py
+#   - pytest
+#
+# It does NOT install mamba-ssm, so the BiMamba backbone is unavailable.
+# For BiMamba see README.md ("Installation").
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+
+torch==2.1.2
+-r requirements.txt
