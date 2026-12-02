@@ -13,7 +13,7 @@
 
 A small, self-contained toolkit for **wavelet decomposition of facial Action Unit
 (AU) and valence/arousal (VA) trajectories**, with a sequence classifier
-(BiMamba or GRU) and a Py-Feat extractor.
+(BiMamba, LSTM or GRU) and a Py-Feat extractor.
 
 
 The point of the repository is the feature stage: for every AU trajectory, a
