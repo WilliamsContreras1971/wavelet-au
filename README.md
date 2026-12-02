@@ -1,3 +1,4 @@
+<img width="418" height="433" alt="wavelet_descoposition" src="https://github.com/user-attachments/assets/25405bb6-2b32-4d64-86a1-cbaece4f41bf" />
 # Wavelet-AU
 
 **Temporal wavelet features for facial Action Unit (AU) and valence/arousal (VA) sequences.**
@@ -7,9 +8,8 @@
 [![PyTorch 2.1.2](https://img.shields.io/badge/PyTorch-2.1.2-EE4C2C.svg)](https://pytorch.org/)
 [![tests](https://github.com/WilliamsContreras1971/wavelet-au/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/WilliamsContreras1971/wavelet-au/actions/workflows/tests.yml)
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" width="520" alt="Wavelet-AU: four-level Haar DWT along time over AU and valence/arousal trajectories">
-</p>
+<img width="418" height="433" alt="wavelet_descoposition" src="https://github.com/user-attachments/assets/5a091175-c9ea-48e7-af67-d8b9bdff4a0c" />
+
 
 A small, self-contained toolkit for **wavelet decomposition of facial Action Unit
 (AU) and valence/arousal (VA) trajectories**, with a sequence classifier
@@ -23,6 +23,9 @@ coefficients per channel. With 20 AUs + valence + arousal this is
 particular dataset, paper or experiment: you bring a folder of descriptor CSVs
 and a label file, and you get a trained model plus cross-validated metrics.
 
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" width="520" alt="Wavelet-AU: four-level Haar DWT along time over AU and valence/arousal trajectories">
+</p>
 ```
 wavelet-au/
 ├── core.py        # features, dataset, models, metrics, checkpointing
