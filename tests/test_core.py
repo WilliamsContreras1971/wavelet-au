@@ -121,6 +121,14 @@ def test_level_must_divide_the_window():
         PreprocessConfig(window=15, level=4, axis="temporal").validate()
 
 
+def test_wavelet_transform_accepts_read_only_input():
+    window = make_window(seed=6)
+    window.setflags(write=False)
+    features = extract_features(window, PreprocessConfig())
+    assert features.shape == (352,)
+    assert np.isfinite(features).all()
+
+
 def test_sequence_count_matches_sliding_window_arithmetic():
     config = PreprocessConfig(interp=1)
     matrix = np.random.default_rng(5).random((200, 22))

@@ -119,7 +119,8 @@ def wavelet_transform(window: np.ndarray, config: PreprocessConfig) -> np.ndarra
     ``axis='temporal'`` applies ``pywt.wavedec`` to each channel's 16-sample
     trajectory and concatenates channel by channel (channel-major order).
     """
-    window = np.asarray(window, dtype=float)
+    # pywt requires a writable buffer; pandas 3 returns read-only views.
+    window = np.array(window, dtype=float, copy=True)
     if window.ndim != 2:
         raise ValueError(f"window must be 2-D (frames x channels), got {window.shape}")
 
@@ -217,7 +218,7 @@ def interpolate_akima(frame: pd.DataFrame, config: PreprocessConfig) -> pd.DataF
     data = np.zeros((n_new, len(columns)), dtype=float)
     for index, column in enumerate(columns):
         try:
-            values = frame[column].to_numpy(dtype=float)
+            values = np.array(frame[column].to_numpy(dtype=float), copy=True)
         except (TypeError, ValueError):
             continue
         signed = column.lower() in SIGNED_COLUMNS
@@ -455,6 +456,8 @@ class SequenceDataset(Dataset):
         indices: Optional[np.ndarray] = None,
     ) -> None:
         self.sequences = np.asarray(sequences, dtype=np.float32)
+        if not self.sequences.flags.writeable:
+            self.sequences = self.sequences.copy()
         self.labels = np.asarray(labels, dtype=np.int64)
         self.indices = None if indices is None else np.asarray(indices, dtype=np.int64)
         self.augment = augment
