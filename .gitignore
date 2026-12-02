@@ -25,3 +25,6 @@ htmlcov/
 *.log
 .vendor/
 .gdown_home/
+
+# Local example clips: dataset derivatives, never committed.
+examples/*.csv
