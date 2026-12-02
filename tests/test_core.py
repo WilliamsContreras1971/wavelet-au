@@ -247,6 +247,18 @@ def test_metrics():
     assert metrics["n"] == 4
 
 
+def test_demo_summary_format():
+    from demo_predic import format_summary
+
+    classes = ["Anger", "Disgust", "Fear", "Happiness", "Sadness", "Surprise"]
+    probabilities = np.array([0.048, 0.045, 0.219, 0.031, 0.042, 0.615])
+    text = format_summary("clip.csv", 36, classes, probabilities)
+    lines = text.splitlines()
+    assert lines[0] == "clip.csv | 36 secuencias | Surprise (0,615)"
+    assert "Surprise 0,615" not in lines[1]
+    assert lines[1].startswith("  Anger 0,048")
+
+
 def test_checkpoint_roundtrip(tmp_path):
     model = build_model(353, 3, ModelConfig(backbone="gru"))
     metadata = {

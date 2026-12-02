@@ -117,6 +117,10 @@ python train.py --data data/synthetic --labels data/synthetic/labels.csv \
 python predict.py --model runs/demo/model.pth --data data/synthetic \
     --out runs/demo/predictions.csv
 
+# 3b. Compact demo output (one block per file)
+python demo_predic.py --model runs/demo/model.pth \
+    --data data/synthetic/happiness_000.csv
+
 # 4. Extract AU+VA from your own videos
 python extract.py /path/to/videos -o data/my_extractions --min-face-ratio 0.05
 ```
