@@ -1,12 +1,19 @@
 # Wavelet-AU
 
+**Temporal wavelet features for facial Action Unit (AU) and valence/arousal (VA) sequences.**
+
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB.svg)](https://www.python.org/)
+[![PyTorch 2.1.2](https://img.shields.io/badge/PyTorch-2.1.2-EE4C2C.svg)](https://pytorch.org/)
+[![tests](https://github.com/WilliamsContreras1971/wavelet-au/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/WilliamsContreras1971/wavelet-au/actions/workflows/tests.yml)
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" width="520" alt="Wavelet-AU: four-level Haar DWT along time over AU and valence/arousal trajectories">
+</p>
+
 A small, self-contained toolkit for **wavelet decomposition of facial Action Unit
 (AU) and valence/arousal (VA) trajectories**, with a sequence classifier
 (BiMamba or GRU) and a Py-Feat extractor.
-
-
-<img width="644" height="351" alt="AU_Wavelet" src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" />
-
 
 
 The point of the repository is the feature stage: for every AU trajectory, a
@@ -26,6 +33,20 @@ wavelet-au/
 ├── examples/      # synthetic data generator
 └── docs/          # method, data contract
 ```
+
+## Contents
+
+- [Installation](#installation)
+- [Data contract](#data-contract)
+- [Quick start](#quick-start)
+- [The wavelet contract](#the-wavelet-contract)
+- [Metrics](#metrics)
+- [Fixed-epoch mode](#fixed-epoch-mode)
+- [Cross-validation and leakage](#cross-validation-and-leakage)
+- [Results](#results)
+- [Computational cost and memory](#computational-cost-and-memory)
+- [What is not included](#what-is-not-included)
+- [Licence](#licence)
 
 ## Installation
 
