@@ -10,8 +10,8 @@
 <p align="center">
   <img src="https://github.com/user-attachments/assets/5a091175-c9ea-48e7-af67-d8b9bdff4a0c" width="418" alt="Figure 1: temporal wavelet decomposition of Action Unit sequences, sample AU12">
   <br>
-  <em>Figure 1. Temporal wavelet decomposed Action Unit sequences: sample AU12
-  (Contreras-Higuera et al., 2025). © ACM 2025.</em>
+  <sub><em>Figure 1. Temporal wavelet decomposed Action Unit sequences:<br>
+  sample AU12 (Contreras-Higuera et al., 2025). © ACM 2025.</em></sub>
 </p>
 
 A compact, self-contained toolkit to **train your own model** (`.pth`) and
@@ -228,8 +228,8 @@ legacy channel-axis transform (385 features) and is kept only for comparison.
 <p align="center">
   <img width="560" alt="Figure 2: wavelet decomposition of an Action Unit trajectory" src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0">
   <br>
-  <em>Figure 2. Wavelet decomposition of an Action Unit trajectory
-  (Contreras-Higuera, n.d.).</em>
+  <sub><em>Figure 2. Wavelet decomposition of an Action Unit trajectory
+  (Contreras-Higuera, n.d.).</em></sub>
 </p>
 
 The test suite asserts that:
