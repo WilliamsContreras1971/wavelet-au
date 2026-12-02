@@ -25,6 +25,7 @@ and a label file, and you get a trained model plus cross-validated metrics.
 <p align="center">
   <img src="https://github.com/user-attachments/assets/96ea35e4-062c-494e-a8b6-254dac84eaf0" width="520" alt="Wavelet-AU: four-level Haar DWT along time over AU and valence/arousal trajectories">
 </p>
+
 ```
 wavelet-au/
 ├── core.py        # features, dataset, models, metrics, checkpointing
