@@ -67,7 +67,9 @@ Two backbones share the same input projection and the same four-layer MLP head
   self-attention block (4 heads, FFN 64) -> additive attention pooling -> the
   same four-layer head. The original Keras model ended in a single dense layer;
   the shared head is used here so that the three backbones differ only in the
-  temporal encoder.
+  temporal encoder. It is the heaviest backbone: on DFEW at `interp 4`
+  (397k sequences) the cache is 17.9 GB, training peaks at ~35 GB RSS and one
+  5-fold arm takes ~50 min; the data pipeline, not the GPU, is the bottleneck.
 
 ## 6. Training and metrics
 

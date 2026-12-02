@@ -167,6 +167,32 @@ commands are in [`docs/RESULTS.md`](docs/RESULTS.md).
 A pilot on LIRIS-CSE (196 clips, 12 children) was inconclusive: the model
 overfits 12 identities too quickly for a ~1 pp feature effect to be measurable.
 
+## Computational cost and memory
+
+The two feature axes produce the same 353 inputs, so the model, FLOPs and
+inference cost are identical; the DWT adds ~35 ms per clip at preprocessing only
+(measured on a 150-frame clip; see [`docs/RESULTS.md`](docs/RESULTS.md)).
+
+Backbone cost on the reference machine (RTX 3080, 64 GB RAM):
+
+| Backbone | Relative cost | Notes |
+|---|---|---|
+| GRU / GRU + attention | lightest | a DFEW 1x arm takes a few minutes |
+| BiMamba | medium | compiled CUDA kernels; ~2.4 MB checkpoint |
+| LSTM + attention | heaviest | sequential recurrence, CPU-bound data pipeline |
+
+**LSTM + attention memory note.** On DFEW at `interp 4` the packed corpus is
+397,352 sequences: the float32 cache is **17.9 GB on disk**, the training
+process peaks at **~35 GB RSS**, and one 5-fold x 10-epoch arm takes about
+50 minutes on this machine. The GPU is not the bottleneck (it sits around 35 %
+utilisation); the per-batch Python/NumPy pipeline is. If you plan to run the LSTM
+backbone on a 4x cache, use at least 32 GB of RAM and keep the sequence cache
+enabled. At `interp 1` or `interp 2` the same backbone is much lighter.
+
+The sequence cache lives under `--cache` in per-configuration subdirectories
+(`axis-..._i..._w...`), so switching axis, interpolation or window never
+overwrites another configuration.
+
 ## What is not included
 
 - No datasets, no extracted CSVs, no trained weights.
