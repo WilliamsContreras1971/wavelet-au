@@ -32,7 +32,8 @@ difference is `--axis temporal` vs `--axis none`.
 | 5 | `none` | 59.60 ± 1.45 | 45.94 ± 1.27 | 58.94 ± 1.41 |
 
 Mean ± standard deviation over the five official folds, in percent.
-<small>Seed 42 is the conventional default of train.py; seeds 1–5 are additional repetitions.</small>
+
+ <sup>Seed 42 is the conventional default of train.py; seeds 1–5 are additional repetitions. </sup>
 
 ### Pooled over six seeds
 
