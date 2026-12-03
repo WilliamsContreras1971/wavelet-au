@@ -19,7 +19,7 @@ to **predict facial emotions** from clips, using facial Action Units (AU) and va
 values ​​extracted via Py-Feat. A sequence classifier (BiMamba,
 LSTM or GRU) sits on top of the wavelet features.
 
-**16-frame window** (≈0.13 s after the 4× upscale) · **6 basic emotions in the
+**16-frame window** (≈0.13 s after the 4× interpolation upscale) · **6 basic emotions in the
 demo model** · **GRU, LSTM or BiMamba** · **CPU or GPU (BiMamba needs CUDA)** ·
 **no dataset download**
 
@@ -33,18 +33,18 @@ and a label file, and you get a trained model plus cross-validated metrics.
 ## How it works
 
 Training and inference share the same preprocessing: Py-Feat extracts the Action
-Units and valence/arousal, the trajectory is upsampled 4x with Akima
-interpolation, and the Haar DWT turns each 16-frame window into 16 coefficients
+Units and valence/arousal, the trajectory is upsampled 4x with **Akima
+interpolation**, and the Haar DWT turns each 16-frame window into 16 coefficients
 per channel. Only the last step differs.
 
 ```
 TRAINING
-  video dataset -> AU + V-A extraction (Py-Feat) -> Akima upscale 4x
+  video dataset -> AU + V-A extraction (Py-Feat) -> Akima upsample 4x
                 -> Haar DWT, 16-frame windows -> train / validate
                 -> GRU . LSTM . BiMamba -> model.pth
 
 INFERENCE
-  subject video -> AU + V-A extraction (Py-Feat) -> Akima upscale 4x
+  subject video -> AU + V-A extraction (Py-Feat) -> Akima upsample 4x
                 -> Haar DWT, 16-frame windows -> model.pth -> emotion
 ```
 
