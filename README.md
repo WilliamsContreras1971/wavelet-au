@@ -1,6 +1,6 @@
 # Wavelet-AU
 
-**Train your own model and predict facial emotions from short clips.**
+**Temporal wavelets applied to sequences of facial AUs and VA values ​​for predicting facial emotions in short clips.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB.svg)](https://www.python.org/)
@@ -14,9 +14,9 @@
   sample AU12 (Contreras-Higuera et al., 2025). © ACM 2025.</em></sub>
 </p>
 
-A compact, self-contained toolkit to **train your own model** (`.pth`) and
-**predict facial emotions** from short clips, using Action Units (FACS) and
-valence/arousal (V-A) extracted with Py-Feat. A sequence classifier (BiMamba,
+A compact, self-contained toolkit that enables the **training of custom models** (`.pth`) 
+to **predict facial emotions** from clips, using facial Action Units (AU) and valence/arousal (V-A) 
+values ​​extracted via Py-Feat. A sequence classifier (BiMamba,
 LSTM or GRU) sits on top of the wavelet features.
 
 **16-frame window** (≈0.13 s after the 4× upscale) · **6 basic emotions in the
