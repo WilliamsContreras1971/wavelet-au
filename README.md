@@ -306,6 +306,16 @@ attribution); the **code remains Apache-2.0**. No images, videos or AU tables
 are included. See [`models/README.md`](models/README.md) for the model card,
 limitations and required citations (MMI, Py-Feat).
 
+### Converged source experts (2026-12)
+
+CK+ and MMI were also retrained to convergence (30 epochs, early stopping on
+UAR) with 4-block BiMamba: **CK+ 98.81 % / 0.9852 UAR** and **MMI 98.29 % /
+0.9812 UAR**, versus 97.07/96.59 and 92.25/91.24 with the 10-epoch budget. The
+gain is confounded with the epoch budget and the folds are not
+subject-independent; see
+[`docs/RESULTS.md`](docs/RESULTS.md#converged-source-training-2026-12). The two
+checkpoints are in [`models/`](models/) under CC BY-NC 4.0.
+
 ## Computational cost and memory
 
 The two feature axes produce the same 353 inputs, so the model, FLOPs and

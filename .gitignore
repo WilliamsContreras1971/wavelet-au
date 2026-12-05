@@ -31,3 +31,9 @@ examples/*.csv
 
 # The only distributed weight: the small demo checkpoint.
 !models/*.pth
+
+# Published source experts.
+!models/*.pt
+
+# Internal report, kept local.
+docs/REPORT_*.md

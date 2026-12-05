@@ -15,13 +15,16 @@ The code builds on PyTorch, PyWavelets, SciPy, NumPy, pandas, scikit-learn and
 
 ## Model weights
 
-The only weight distributed in this repository is
-`models/mmi_gru_temporal.pth`, a 141,670-parameter demonstration checkpoint
-trained on MMI descriptors. It is licensed **CC BY-NC 4.0** (see
-`models/LICENSE-CC-BY-NC-4.0.txt`), separately from the Apache-2.0 code licence.
-No dataset images, videos, frames or extracted descriptor tables are included.
-Use of anything derived from MMI remains subject to the MMI terms obtained from
-its providers.
+The weights distributed in this repository are:
+
+- `models/mmi_gru_temporal.pth` (141,670 parameters, MMI demo, CPU),
+- `models/ckplus_bimamba4_temporal_353.pt` (603,430 parameters, CK+ expert),
+- `models/mmi_bimamba4_temporal_353.pt` (603,430 parameters, MMI expert).
+
+They are licensed **CC BY-NC 4.0** (see `models/LICENSE-CC-BY-NC-4.0.txt`),
+separately from the Apache-2.0 code licence. No dataset images, videos, frames
+or extracted descriptor tables are included. Use of anything derived from MMI or
+CK+ remains subject to the terms obtained from their providers.
 
 ## Example data
 

@@ -1,0 +1,5 @@
+corpus,backbone,schedule,provenance,seed,folds,sequences,parameters,accuracy,uar,f1_weighted,mean_best_epochs,final_epochs,weights
+CK+,bimamba,fixed_10,wavelet-au,42,5,3789,603430,97.07,96.59,97.07,10.0,10,not distributed
+MMI,bimamba,fixed_10,wavelet-au,42,5,7946,603430,92.25,91.24,92.18,10.0,10,not distributed
+CK+,bimamba,converged,wavelet-au-transfer,42,5,3789,603430,98.81,98.52,98.81,22.2,22,models/ckplus_bimamba4_temporal_353.pt
+MMI,bimamba,converged,wavelet-au-transfer,42,5,7946,603430,98.29,98.12,98.29,26.0,26,models/mmi_bimamba4_temporal_353.pt

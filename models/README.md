@@ -1,94 +1,116 @@
-# Pretrained demo model: `mmi_gru_temporal.pth`
+# Published checkpoints
 
-Small GRU checkpoint for trying `demo_predic.py` without training anything. It is
-a **demonstration artefact**, not a benchmark result.
+Small, non-commercial checkpoints for inference and transfer experiments. They
+contain **only weights and metadata**; no dataset images, videos or descriptor
+tables are distributed with them.
 
-## File
+## Files
+
+| File | Corpus | Backbone | Parameters | Size | Accuracy | UAR | SHA-256 |
+|---|---|---|---|---|---|---|---|
+| `mmi_gru_temporal.pth` | MMI | BiGRU, 2 layers | 141,670 | 562 KB | 82.18 | 79.79 | `dfcb9862…56ddb8` |
+| `ckplus_bimamba4_temporal_353.pt` | CK+ | BiMamba, 4 blocks | 603,430 | 2.4 MB | 98.81 | 98.52 | `45686306…7edccb` |
+| `mmi_bimamba4_temporal_353.pt` | MMI | BiMamba, 4 blocks | 603,430 | 2.4 MB | 98.29 | 98.12 | `a06a7eda…ac1b52` |
+
+Full checksums:
+
+```text
+dfcb98623cc33c9ce8ee6426d4ff51ad91e689265d0f0cc49f102f121156ddb8  mmi_gru_temporal.pth
+456863063792c144bfd8876c086edf8338ecd20f40262736e99681cf717edccb  ckplus_bimamba4_temporal_353.pt
+a06a7edaf0cb7cb27666fa5a4f1aca60b4c20cd2a2f171a4078c6672b2ac1b52  mmi_bimamba4_temporal_353.pt
+```
+
+## Common preprocessing
+
+All three use the same feature contract:
 
 | Field | Value |
 |---|---|
-| File | `mmi_gru_temporal.pth` |
-| Size | 562 KB |
-| Parameters | 141,670 |
-| SHA-256 | `dfcb98623cc33c9ce8ee6426d4ff51ad91e689265d0f0cc49f102f121156ddb8` |
-| Checkpoint format | `{"state_dict": ..., "metadata": ...}` written by `train.py` |
-
-## Architecture
-
-| Field | Value |
-|---|---|
-| Backbone | bidirectional GRU, 2 layers, 48 units per direction |
 | Input | 353 features per step (`22 channels × 16 Haar coefficients + timestamp`) |
-| Sequence | window 16 frames, 32 steps, stride 8 |
+| Window / sequence | 16 frames / 32 steps / stride 8 |
 | Wavelet | Haar (`db1`), level 4, `periodization`, temporal per-AU axis |
+| Interpolation | Akima, 4x |
 | Classes | Anger, Disgust, Fear, Happiness, Sadness, Surprise |
 
-## Training data and protocol
+The checkpoints are self-describing: `predict.py` and `demo_predic.py` read the
+window, interpolation factor and class list from the metadata.
 
-- Descriptors: **MMI Facial Expression Database**, 205 clips, 6 classes.
-- Extractor: **Py-Feat 2.1.1**, `Detectorv2` (20 standard AUs + gaze +
-  valence/arousal).
-- Descriptor exports: 30 fps tables, upsampled 4x with Akima interpolation
-  (effective 120 fps).
-- Protocol: random clip-level 5-fold, seed 42, 10 fixed epochs, batch 32.
-- Reported cross-validation (not subject-independent):
-  accuracy **82.18 ± 1.11 %**, UAR **79.79 ± 1.47 %**, weighted F1
-  **81.83 ± 1.20 %**.
+## What each one is for
 
-These numbers are a sanity check, not a result comparable to the paper tables:
-the folds are random and the data are acted adult expressions.
+### `mmi_gru_temporal.pth` — CPU demo
 
-## Intended use
+Bidirectional GRU trained on MMI descriptors (Py-Feat 2.1.1, 205 clips), 10
+fixed epochs. It runs on CPU and is the checkpoint used by the README demo.
+Metrics come from a random clip-level 5-fold; they are a sanity check, not a
+subject-independent result.
 
-Academic demonstration of the preprocessing + inference pipeline, and a starting
-point for transfer experiments. Non-commercial only.
+### `ckplus_bimamba4_temporal_353.pt` — CK+ source expert
 
-**Out of scope:** commercial products, surveillance, identity or demographic
-inference, clinical or educational decisions about people, and any use on
-children's data without the corresponding ethics approval.
+BiMamba with four blocks trained on CK+ descriptors (3,789 sequences), 30-epoch
+budget with early stopping on UAR; the five folds selected epochs
+27, 18, 19, 26, 21 and the final model was trained for 22 epochs. Accuracy
+98.81 %, UAR 98.52 %. **Requires CUDA** (the Mamba kernels have no CPU fallback).
+
+### `mmi_bimamba4_temporal_353.pt` — MMI source expert
+
+Same architecture and budget on MMI (7,946 sequences); selected epochs
+24, 28, 24, 27, 27, final model 26 epochs. Accuracy 98.29 %, UAR 98.12 %.
+**Requires CUDA.**
+
+## What the metrics mean
+
+The source metrics use **random, overlapping sequence folds**, not
+subject-independent splits: they are inflated and are not comparable to the
+LIRIS-CSE transfer results. The 10-epoch numbers in `docs/RESULTS.md` are a
+separate budget ablation; do not mix the two columns.
+
+The BiMamba experts were produced by the companion `wavelet-au-transfer`
+experiment, which imports this repository's `core.py`. The equivalent training
+commands for this repository are in
+[`docs/REPRODUCIBILITY.md`](../docs/REPRODUCIBILITY.md).
 
 ## Licensing
 
-- **Model weights: [CC BY-NC 4.0](../models/LICENSE-CC-BY-NC-4.0.txt)**. You may
-  share and adapt them for non-commercial purposes with attribution.
-- **Code: Apache-2.0** (see the repository `LICENSE`).
-- **Data: not included.** The checkpoint is the only artefact here; no MMI
-  images, videos, frames or AU tables are distributed. Use of anything derived
-  from MMI remains subject to the MMI terms obtained from its providers.
+- **Model weights: [CC BY-NC 4.0](LICENSE-CC-BY-NC-4.0.txt)**. Share and adapt
+  for non-commercial purposes with attribution.
+- **Code: Apache-2.0** (repository `LICENSE`).
+- **Data: not included.** Use of anything derived from MMI or CK+ remains subject
+  to the terms obtained from their providers.
 
 Attribution when reusing the weights:
 
-> Wavelet-AU demo model (`mmi_gru_temporal.pth`), Williams Contreras-Higuera,
-> licensed CC BY-NC 4.0. Trained on MMI descriptors extracted with Py-Feat
-> 2.1.1. No MMI data are included.
+> Wavelet-AU checkpoints, Williams Contreras-Higuera, licensed CC BY-NC 4.0.
+> Trained on MMI and CK+ descriptors extracted with Py-Feat 2.1.1. No dataset
+> images or descriptor tables are included.
 
-## Citation
-
-If you use this checkpoint, cite the repository and the sources of the training
-data and descriptors:
-
-- M. Pantic, M. Valstar, R. Rademaker, L. Maat, *Web-based database for facial
-  expression analysis*, ICME 2005, doi:10.1109/ICME.2005.1521424.
-- J. H. Cheong, E. Jolly, T. Xie, S. Byrne, L. J. Chang, *Py-Feat: Python facial
-  expression analysis toolbox*, Affective Science 4 (2023) 781–796,
-  doi:10.1007/s42761-023-00191-4.
-- The repository `CITATION.cff`.
-
-## Loading it
+## Loading
 
 ```python
 from core import load_checkpoint, metadata_to_configs, build_model
 
-state, meta = load_checkpoint("models/mmi_gru_temporal.pth")
+state, meta = load_checkpoint("models/ckplus_bimamba4_temporal_353.pt")
 preprocess, model_config = metadata_to_configs(meta)
 model = build_model(meta["input_dim"], len(meta["classes"]), model_config)
 model.load_state_dict(state)
 ```
 
 ```bash
-python demo_predic.py --model models/mmi_gru_temporal.pth \
-    --data /path/to/your_descriptor.csv
+# CPU demo
+python demo_predic.py --model models/mmi_gru_temporal.pth --data examples/own_clips
+
+# Source expert (needs CUDA)
+python predict.py --model models/mmi_bimamba4_temporal_353.pt --data /path/to/csvs \
+    --out predictions.csv
 ```
 
-Do not ship MMI descriptor samples with the demo; use your own recordings or
-synthetic data.
+## Citation
+
+- M. Pantic, M. Valstar, R. Rademaker, L. Maat, *Web-based database for facial
+  expression analysis*, ICME 2005, doi:10.1109/ICME.2005.1521424.
+- P. Lucey et al., *The Extended Cohn-Kanade Dataset (CK+): A complete dataset
+  for action unit and emotion-specified expression*, CVPRW 2010,
+  doi:10.1109/CVPRW.2010.5543262.
+- J. H. Cheong, E. Jolly, T. Xie, S. Byrne, L. J. Chang, *Py-Feat: Python facial
+  expression analysis toolbox*, Affective Science 4 (2023) 781–796,
+  doi:10.1007/s42761-023-00191-4.
+- The repository `CITATION.cff`.

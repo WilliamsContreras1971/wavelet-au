@@ -72,3 +72,24 @@ references:
     year: 2023
     doi: "10.1007/s42761-023-00191-4"
     notes: "Detectorv2 used to extract the 20 AUs, gaze and valence/arousal."
+  - type: conference-paper
+    title: "The Extended Cohn-Kanade Dataset (CK+): A complete dataset for action unit and emotion-specified expression"
+    authors:
+      - family-names: "Lucey"
+        given-names: "Patrick"
+      - family-names: "Cohn"
+        given-names: "Jeffrey F."
+      - family-names: "Kanade"
+        given-names: "Takeo"
+      - family-names: "Saragh"
+        given-names: "Jason"
+      - family-names: "Ambady"
+        given-names: "Zara"
+      - family-names: "Matthews"
+        given-names: "Iain"
+    conference:
+      name: "IEEE Computer Society Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)"
+      location: "San Francisco, CA, USA"
+    year: 2010
+    doi: "10.1109/CVPRW.2010.5543262"
+    notes: "CK+ corpus; source of the descriptor tables used for the CK+ expert."

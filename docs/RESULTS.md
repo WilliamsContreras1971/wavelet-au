@@ -305,6 +305,40 @@ Caveats: MMI and CK+ use one seed and random clip-level folds; all backbones
 share one 10-epoch schedule (not tuned per backbone), so absolute rankings are
 indicative rather than definitive.
 
+## Converged source training (2026-12)
+
+The CK+ and MMI source experts were retrained with the temporal `f353` pipeline
+and a **30-epoch budget with early stopping on UAR** (patience 7), instead of the
+10 fixed epochs used everywhere else in this document. Both use BiMamba with
+four blocks (603,430 parameters) and the same preprocessing (Akima 4x, window 16,
+stride 8, sequence 32, Haar level 4, 22 channels).
+
+| Corpus | Schedule | Accuracy | UAR | Weighted F1 | Parameters | Epochs |
+|---|---|---|---|---|---|---|
+| CK+ | 10 fixed | 97.07 | 96.59 | 97.07 | 603,430 | 10 |
+| CK+ | converged (early stop) | **98.81** | **98.52** | **98.81** | 603,430 | 22 |
+| MMI | 10 fixed | 92.25 | 91.24 | 92.18 | 603,430 | 10 |
+| MMI | converged (early stop) | **98.29** | **98.12** | **98.29** | 603,430 | 26 |
+
+The apparent gain (+1.74 pp accuracy on CK+, +6.04 pp on MMI) is **confounded
+with the training budget**: the 10-epoch runs were a comparability decision, not
+a convergence point. The two schedules are therefore reported separately and
+must not be merged into one column.
+
+Additional caveats:
+
+- Folds are random at sequence level and windows overlap: these numbers are
+  inflated and are **not subject-independent**.
+- The converged checkpoints were produced by the companion
+  `wavelet-au-transfer` project, which imports this repository's `core.py`. The
+  equivalent commands for this repository are in
+  [`docs/REPRODUCIBILITY.md`](REPRODUCIBILITY.md); expect small differences from
+  seed noise, not a different protocol.
+- The published weights are in [`models/`](../models/) under CC BY-NC 4.0; the
+  10-epoch checkpoints are not distributed.
+
+Raw rows: [`results/source_training_2026_12.csv`](../results/source_training_2026_12.csv).
+
 ## LIRIS-CSE: an inconclusive pilot
 
 The same comparison on LIRIS-CSE (196 clips, 12 children, subject-grouped
@@ -340,6 +374,9 @@ can.
   (+2.10/+2.21 at 1x, +1.58/+1.41 at 2x, +1.30/+1.02 at 4x), and absolute
   accuracy is highest at 1x. The factor is corpus-dependent.
 * On CK+, the raw window wins at 2x and 4x; 2x also loses most short clips.
+* A separate **converged** source-training run (30 epochs, early stopping) raises
+  CK+ to 98.81/0.9852 and MMI to 98.29/0.9812 for 4-block BiMamba, but the gain
+  is confounded with the epoch budget; see [Converged source training](#converged-source-training-2026-12).
 
 ## Environment
 
