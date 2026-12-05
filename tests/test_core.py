@@ -110,6 +110,31 @@ def test_no_wavelet_baseline_has_the_same_width():
     np.testing.assert_array_equal(wavelet_transform(window, config), window.reshape(-1))
 
 
+def test_band_selection_reduces_the_feature_width():
+    config = PreprocessConfig(bands=("cA4", "cD3", "cD1"))
+    # 16-sample channel -> cA4=1, cD3=2, cD1=8 => 11 coefficients per channel
+    assert packed_dim(22, config) == 22 * 11
+    features = extract_features(make_window(), config)
+    assert features.shape == (242,)
+
+
+def test_band_selection_matches_manual_concatenation():
+    window = make_window(seed=7)
+    config = PreprocessConfig(bands=("cD4", "cD3", "cD1"))
+    features = wavelet_transform(window, config)
+    selected = [1, 2, 4]
+    manual = []
+    for channel in range(window.shape[1]):
+        coeffs = pywt.wavedec(window[:, channel], "db1", level=4, mode="periodization")
+        manual.append(np.concatenate([coeffs[i] for i in selected]))
+    np.testing.assert_allclose(features, np.concatenate(manual))
+
+
+def test_invalid_band_is_rejected():
+    with pytest.raises(ValueError):
+        PreprocessConfig(bands=("cA4", "cD9")).validate()
+
+
 def test_legacy_channel_axis_is_385():
     config = PreprocessConfig(axis="channels")
     assert packed_dim(22, config) == 384
@@ -229,6 +254,15 @@ def test_gru_attention_forward_on_cpu():
     with torch.no_grad():
         logits = model(torch.randn(4, 32, 353))
     assert logits.shape == (4, 3)
+
+
+def test_gru_mhap_forward_on_cpu():
+    model = build_model(353, 3, ModelConfig(backbone="gru_mhap"))
+    model.eval()
+    with torch.no_grad():
+        logits = model(torch.randn(4, 32, 353))
+    assert logits.shape == (4, 3)
+    assert 150_000 < sum(p.numel() for p in model.parameters()) < 200_000
 
 
 def test_dataset_augmentation_preserves_timestamp_channel():

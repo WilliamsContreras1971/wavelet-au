@@ -39,6 +39,11 @@ features = concatenate(coefficients of channel 0, channel 1, ...)
 | `periodization` (default) | circular boundary, no artificial extension; exact reconstruction |
 | `symmetric` | mirrors the edge before filtering |
 
+`--bands` accepts a comma-separated subset of the bands returned by
+`wavedec` (for level 4: `cA4,cD4,cD3,cD2,cD1`). Selection is only supported with
+`axis='temporal'`; it changes the input width, so the cache and the model are
+rebuilt for each selection.
+
 `--axis channels` is the legacy transform used by older code: it applies the
 DWT across the 22 channels of each frame, producing 384 features (385 with the
 timestamp). It is kept only for comparison and is not recommended.
@@ -59,7 +64,11 @@ Two backbones share the same input projection and the same four-layer MLP head
 * **BiMamba**: four residual bidirectional Mamba blocks (`d_model=96`,
   `d_state=16`, `d_conv=4`, `expand=2`). Requires a CUDA build of PyTorch and
   the compiled `mamba-ssm` kernels.
-* **GRU + attention pooling** (`--backbone gru_attn`): the same bidirectional
+* **GRU + multi-head attention pooling** (`--backbone gru_mhap`): the same
+  bidirectional GRU, followed by a learned-query, four-head attention pooling
+  block. It is the encoder used by the transfer study; 179,206 parameters with
+  the default widths.
+* **GRU + additive attention pooling** (`--backbone gru_attn`): the same bidirectional
   GRU as above, but the 32 steps are combined with a learned softmax weighting
   instead of a mean. Isolates attention pooling from the multi-head block.
 * **LSTM + attention** (`--backbone lstm_attn`): the encoder of the earlier

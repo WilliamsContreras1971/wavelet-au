@@ -16,11 +16,11 @@
 
 A compact, self-contained toolkit that enables the **training of custom models** (`.pth`) 
 to **predict facial emotions** from clips, using facial Action Units (AU) and valence/arousal (V-A) 
-values ​​extracted via Py-Feat. A sequence classifier (BiMamba,
-LSTM or GRU) sits on top of the wavelet features.
+values ​​extracted via Py-Feat. A sequence classifier (BiMamba, GRU, GRU with multi-head attention pooling, or
+LSTM) sits on top of the wavelet features.
 
 **16-frame window** (≈0.13 s after the 4× interpolation upscale) · **6 basic emotions in the
-demo model** · **GRU, LSTM or BiMamba** · **CPU or GPU (BiMamba needs CUDA)** ·
+demo model** · **GRU, GRU-MHAP, LSTM or BiMamba** · **CPU or GPU (BiMamba needs CUDA)** ·
 **no dataset download**
 
 The point of the repository is the feature stage: for every AU trajectory, a
@@ -218,11 +218,14 @@ python extract.py /path/to/videos -o data/my_extractions --min-face-ratio 0.05
 | `--wavelet` | `db1` | Haar |
 | `--mode` | `periodization` | boundary handling (`symmetric` optional) |
 | `--axis` | `temporal` | DWT per channel along time |
+| `--bands` | all | subset of bands to keep, e.g. `cA4,cD3,cD1` |
 
 With `--axis temporal`, each channel yields `1 + 1 + 2 + 4 + 8 = 16`
 coefficients; 22 channels → 352; plus one normalised timestamp → **353**.
 `--axis none` flattens the raw 16 × 22 window and also gives 353 features, which
-makes it a fair ablation of the wavelet itself. `--axis channels` reproduces the
+makes it a fair ablation of the wavelet itself. `--bands` keeps only the listed
+subbands (for a 16-frame channel and level 4, `cA4,cD3,cD1` keeps 11 of the 16
+coefficients, so the step width becomes `22 × 11 + 1 = 243`). `--axis channels` reproduces the
 legacy channel-axis transform (385 features) and is kept only for comparison.
 
 <p align="center">

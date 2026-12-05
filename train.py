@@ -60,7 +60,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="build or load the cache and exit without training",
     )
-    parser.add_argument("--backbone", choices=("gru", "gru_attn", "bimamba", "lstm_attn"), default="gru")
+    parser.add_argument("--backbone", choices=("gru", "gru_attn", "gru_mhap", "bimamba", "lstm_attn"), default="gru")
     parser.add_argument("--window", type=int, default=16)
     parser.add_argument("--seq-len", type=int, default=32)
     parser.add_argument("--stride", type=int, default=8)
@@ -72,6 +72,11 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--interp", type=int, default=4)
     parser.add_argument("--no-va", action="store_true", help="use action units only")
     parser.add_argument("--zeros-as-missing", action="store_true")
+    parser.add_argument(
+        "--bands",
+        default=None,
+        help="comma-separated wavelet bands to keep, e.g. cA4,cD3,cD1 (default: all)",
+    )
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--final-epochs", type=int, default=0, help="0 = mean best epochs across folds")
@@ -91,6 +96,9 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--d-model", type=int, default=96)
     parser.add_argument("--n-layers", type=int, default=4)
     parser.add_argument("--lstm-units", type=int, default=128)
+    parser.add_argument("--gru-hidden", type=int, default=48)
+    parser.add_argument("--gru-layers", type=int, default=2)
+    parser.add_argument("--attention-heads", type=int, default=4)
     return parser.parse_args(argv)
 
 
@@ -107,6 +115,11 @@ def make_preprocess(args: argparse.Namespace) -> PreprocessConfig:
         interp=args.interp,
         include_va=not args.no_va,
         zeros_as_missing=args.zeros_as_missing,
+        bands=(
+            tuple(part.strip() for part in args.bands.split(",") if part.strip())
+            if args.bands
+            else None
+        ),
     )
     config.validate()
     return config
@@ -117,7 +130,9 @@ def make_model_config(args: argparse.Namespace, backbone: str) -> ModelConfig:
         backbone=backbone,
         d_model=args.d_model,
         n_layers=args.n_layers,
-        gru_hidden=max(1, args.d_model // 2),
+        gru_hidden=args.gru_hidden,
+        gru_layers=args.gru_layers,
+        attention_heads=args.attention_heads,
         lstm_units=args.lstm_units,
     )
     config.validate()
@@ -162,9 +177,10 @@ def load_or_build(args: argparse.Namespace, preprocess: PreprocessConfig):
         # A single cache directory is shared by every axis/interp/window; give
         # each configuration its own subdirectory so switching arms never
         # overwrites or rebuilds another configuration's features.
+        bands_tag = "b-" + "-".join(preprocess.bands) if preprocess.bands else "b-all"
         cache = cache / (
             f"axis-{preprocess.axis}_i{preprocess.interp}_w{preprocess.window}"
-            f"_l{preprocess.level}_s{preprocess.seq_len}_{preprocess.stride}"
+            f"_l{preprocess.level}_s{preprocess.seq_len}_{preprocess.stride}_{bands_tag}"
         )
     meta_path = cache / "meta.json" if cache else None
     expected = {
