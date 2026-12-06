@@ -1,0 +1,3 @@
+corpus,backbone,window,seq_len,stride,bands,features,sequences,accuracy,uar,f1_weighted,budget,seed,run,weights
+DFEW,gru,16,32,8,all,353,397352,60.20,46.14,59.03,fixed-10,42,runs/dfew_i4_gru_temporal_s42,not distributed
+DFEW,gru,32,16,8,all,705,397352,59.84,45.86,58.66,fixed-10,42,runs/dfew_w32s16_gru_s42,not distributed

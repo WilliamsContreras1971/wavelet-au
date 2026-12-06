@@ -323,7 +323,9 @@ checkpoints are in [`models/`](models/) under CC BY-NC 4.0.
 
 A BiGRU with four-head attention pooling (`--backbone gru_mhap`, 179,206
 parameters) reproduces the transfer-study source numbers: CK+ 97.99/0.9781 and
-MMI 88.50/0.8713 in 30 epochs. Keeping only `cA4,cD3,cD1` cuts the input from
+MMI 88.50/0.8713 in 30 epochs. On DFEW, the 32-frame/16-step version gives
+59.84/45.86 against 60.20/46.14 for the 16/32 temporal baseline, so the
+CK+/MMI gain at sequence 16 does not transfer. Keeping only `cA4,cD3,cD1` cuts the input from
 353 to 243 features without a loss, and a 32-frame window with 64 steps reaches
 99.71/0.9963 on CK+ and 95.06/0.9428 on MMI. These comparisons use random,
 overlapping folds and different sequence counts; see

@@ -172,6 +172,21 @@ unchanged (slightly lower delta, slightly higher absolute accuracy); the
 difference is within seed noise. Attention pooling neither drives nor cancels
 the benefit.
 
+### Window 32 at sequence 16 (2026-12)
+
+| Configuration | Window | Seq | Features | Accuracy | UAR | F1 |
+|---|---|---|---|---|---|---|
+| GRU, temporal | 16 | 32 | 353 | 60.20 | 46.14 | 59.03 |
+| GRU, temporal | 32 | 16 | 705 | 59.84 | 45.86 | 58.66 |
+
+Same protocol in both rows: official 5-fold split, 10 fixed epochs, seed 42,
+397,352 sequences, stride 8. The 32-frame window with 16 steps does **not** help
+DFEW, unlike the CK+/MMI result at sequence 16; the gain there does not transfer.
+This is the configuration as requested, not an isolated window effect: the
+baseline also uses 32 steps, so window and sequence length differ.
+
+Raw rows: [`results/dfew_window32_2026_12.csv`](../results/dfew_window32_2026_12.csv).
+
 ## Scale ablation: interpolation factor (DFEW, GRU)
 
 The 2x and 4x variants were built from the same 30 fps descriptor tables as the
