@@ -187,6 +187,32 @@ baseline also uses 32 steps, so window and sequence length differ.
 
 Raw rows: [`results/dfew_window32_2026_12.csv`](../results/dfew_window32_2026_12.csv).
 
+### Standard DFEW benchmark: bands, parameters and wall-clock (2026-12)
+
+Protocol: `w16/s32`, stride 8, official 5-fold split, 10 fixed epochs, seed 42.
+The 3-band arm keeps `cA4,cD3,cD1`. Times are wall-clock on the reference
+machine (RTX 3080, i9-12900K), cache and training measured separately; the data
+loader is CPU-bound, so they are not portable.
+
+| Backbone | interp | Bands | Features | Parameters | Accuracy | UAR | Cache (s) | Train (s) |
+|---|---|---|---|---|---|---|---|---|
+| GRU-MHAP | 4 | all | 353 | 179,206 | 60.27 | 46.32 | 1,009 | 2,708 |
+| GRU-MHAP | 4 | cA4,cD3,cD1 | 243 | 179,206 | 60.11 | 46.02 | 1,019 | 3,647 |
+| BiMamba | 1 | all | 353 | 603,430 | **60.68** | **47.04** | 269 | **827** |
+| BiMamba | 1 | cA4,cD3,cD1 | 243 | 603,430 | 60.29 | 46.83 | 264 | 1,023 |
+| BiMamba | 4 | all | 353 | 603,430 | 50.43 | 40.02 | 1,009 | 5,179 |
+
+Two conclusions:
+
+1. **BiMamba must run at `interp 1`** on DFEW. At `interp 4` it collapses by
+   about 10 pp; the historical 60.7/47.1 baseline is the i1 configuration.
+2. **The 3-band selection does not buy wall-clock time** here: it reduces the
+   width from 353 to 243, but cache and training times are flat or worse
+   (CPU-bound data loading dominates). The accuracy cost is small but
+   consistent: −0.16 pp (GRU-MHAP) and −0.39 pp (BiMamba).
+
+Raw rows: [`results/dfew_standard_2026_12.csv`](../results/dfew_standard_2026_12.csv).
+
 ## Scale ablation: interpolation factor (DFEW, GRU)
 
 The 2x and 4x variants were built from the same 30 fps descriptor tables as the

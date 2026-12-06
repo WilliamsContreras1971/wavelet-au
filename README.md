@@ -325,7 +325,11 @@ A BiGRU with four-head attention pooling (`--backbone gru_mhap`, 179,206
 parameters) reproduces the transfer-study source numbers: CK+ 97.99/0.9781 and
 MMI 88.50/0.8713 in 30 epochs. On DFEW, the 32-frame/16-step version gives
 59.84/45.86 against 60.20/46.14 for the 16/32 temporal baseline, so the
-CK+/MMI gain at sequence 16 does not transfer. Keeping only `cA4,cD3,cD1` cuts the input from
+CK+/MMI gain at sequence 16 does not transfer. In the standard DFEW benchmark
+(`w16/s32`, 10 fixed epochs), BiMamba at `interp 1` reaches 60.68/47.04 in
+827 s (603,430 parameters); keeping only `cA4,cD3,cD1` gives 60.29/46.83 and
+does not reduce wall-clock time. See
+[`docs/RESULTS.md`](docs/RESULTS.md#standard-dfew-benchmark-bands-parameters-and-wall-clock-2026-12). Keeping only `cA4,cD3,cD1` cuts the input from
 353 to 243 features without a loss, and a 32-frame window with 64 steps reaches
 99.71/0.9963 on CK+ and 95.06/0.9428 on MMI. These comparisons use random,
 overlapping folds and different sequence counts; see

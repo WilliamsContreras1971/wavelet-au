@@ -1,17 +1,17 @@
-corpus,backbone,window,seq_len,bands,features,sequences,accuracy,uar,f1_weighted,budget,run,weights
-CK+,gru_mhap,16,16,all,353,4407,95.10,94.43,95.11,30/early-stop,runs/ck_gru_mhap_w16s16,not distributed
-CK+,gru_mhap,32,16,all,705,3789,97.65,97.20,97.65,30/early-stop,runs/ck_gru_mhap_w32s16,not distributed
-MMI,gru_mhap,16,16,all,353,8358,84.65,83.05,84.50,30/early-stop,runs/mmi_gru_mhap_w16s16,not distributed
-MMI,gru_mhap,32,16,all,705,7946,87.30,85.83,87.20,30/early-stop,runs/mmi_gru_mhap_w32s16,not distributed
-CK+,gru_mhap,16,32,all,353,3789,97.99,97.81,98.00,30/early-stop,runs/ck_gru_mhap,not distributed
-CK+,gru_mhap,16,32,"cA4,cD3,cD1",243,3789,98.15,97.83,98.15,30/early-stop,runs/ck_gru_mhap_A4D3D1,not distributed
-CK+,gru_mhap,32,32,all,705,3178,99.02,98.88,99.02,30/early-stop,runs/ck_gru_mhap_w32s32,not distributed
-CK+,gru_mhap,16,64,all,353,2581,99.61,99.45,99.61,30/early-stop,runs/ck_gru_mhap_w16s64,not distributed
-CK+,gru_mhap,32,64,all,705,2040,99.71,99.63,99.71,30/early-stop,runs/ck_gru_mhap_w32s64,not distributed
-CK+,gru_mhap,32,64,"cA4,cD3,cD1",485,2040,99.75,99.60,99.75,30/early-stop,runs/ck_gru_mhap_w32s64_A4D3D1,not distributed
-MMI,gru_mhap,16,32,all,353,7946,88.50,87.13,88.38,30/early-stop,runs/mmi_gru_mhap,not distributed
-MMI,gru_mhap,16,32,"cA4,cD3,cD1",243,7946,88.88,87.56,88.77,30/early-stop,runs/mmi_gru_mhap_A4D3D1,not distributed
-MMI,gru_mhap,32,32,all,705,7536,91.11,90.00,91.05,30/early-stop,runs/mmi_gru_mhap_w32s32,not distributed
-MMI,gru_mhap,16,64,all,353,7126,93.54,92.65,93.51,30/early-stop,runs/mmi_gru_mhap_w16s64,not distributed
-MMI,gru_mhap,32,64,all,705,6716,95.06,94.28,95.03,30/early-stop,runs/mmi_gru_mhap_w32s64,not distributed
-MMI,gru_mhap,32,64,"cA4,cD3,cD1",485,6716,94.61,93.81,94.57,30/early-stop,runs/mmi_gru_mhap_w32s64_A4D3D1,not distributed
+corpus,backbone,window,seq_len,bands,features,sequences,accuracy,uar,f1_weighted,budget,parameters,train_seconds,run,weights
+CK+,gru_mhap,16,16,all,353,4407,95.10,94.43,95.11,30/early-stop,179206,,runs/ck_gru_mhap_w16s16,not distributed
+CK+,gru_mhap,32,16,all,705,3789,97.65,97.20,97.65,30/early-stop,179206,,runs/ck_gru_mhap_w32s16,not distributed
+MMI,gru_mhap,16,16,all,353,8358,84.65,83.05,84.50,30/early-stop,179206,,runs/mmi_gru_mhap_w16s16,not distributed
+MMI,gru_mhap,32,16,all,705,7946,87.30,85.83,87.20,30/early-stop,179206,,runs/mmi_gru_mhap_w32s16,not distributed
+CK+,gru_mhap,16,32,all,353,3789,97.99,97.81,98.00,30/early-stop,179206,,runs/ck_gru_mhap,not distributed
+CK+,gru_mhap,16,32,"cA4,cD3,cD1",243,3789,98.15,97.83,98.15,30/early-stop,179206,,runs/ck_gru_mhap_A4D3D1,not distributed
+CK+,gru_mhap,32,32,all,705,3178,99.02,98.88,99.02,30/early-stop,179206,,runs/ck_gru_mhap_w32s32,not distributed
+CK+,gru_mhap,16,64,all,353,2581,99.61,99.45,99.61,30/early-stop,179206,,runs/ck_gru_mhap_w16s64,not distributed
+CK+,gru_mhap,32,64,all,705,2040,99.71,99.63,99.71,30/early-stop,179206,,runs/ck_gru_mhap_w32s64,not distributed
+CK+,gru_mhap,32,64,"cA4,cD3,cD1",485,2040,99.75,99.60,99.75,30/early-stop,179206,,runs/ck_gru_mhap_w32s64_A4D3D1,not distributed
+MMI,gru_mhap,16,32,all,353,7946,88.50,87.13,88.38,30/early-stop,179206,,runs/mmi_gru_mhap,not distributed
+MMI,gru_mhap,16,32,"cA4,cD3,cD1",243,7946,88.88,87.56,88.77,30/early-stop,179206,,runs/mmi_gru_mhap_A4D3D1,not distributed
+MMI,gru_mhap,32,32,all,705,7536,91.11,90.00,91.05,30/early-stop,179206,,runs/mmi_gru_mhap_w32s32,not distributed
+MMI,gru_mhap,16,64,all,353,7126,93.54,92.65,93.51,30/early-stop,179206,,runs/mmi_gru_mhap_w16s64,not distributed
+MMI,gru_mhap,32,64,all,705,6716,95.06,94.28,95.03,30/early-stop,179206,,runs/mmi_gru_mhap_w32s64,not distributed
+MMI,gru_mhap,32,64,"cA4,cD3,cD1",485,6716,94.61,93.81,94.57,30/early-stop,179206,,runs/mmi_gru_mhap_w32s64_A4D3D1,not distributed

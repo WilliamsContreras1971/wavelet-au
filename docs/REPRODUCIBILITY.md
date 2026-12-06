@@ -88,6 +88,32 @@ The cache key includes window, sequence length and band selection, so each
 configuration builds its own subdirectory. The number of sequences changes with
 these settings; report it alongside accuracy and UAR.
 
+## Parameters and wall-clock benchmark
+
+For every standard run report:
+
+- **Parameters**: `sum(p.numel() for p in model.parameters())`; the value is also
+  written to `metrics.json` under `model` and for the BiMamba/GRU-MHAP arms in
+  the results CSV.
+- **Cache time**: wall-clock of `train.py --prepare-only`, measured separately.
+- **Training time**: wall-clock of the full 5-fold run with `--fixed-epochs`.
+  Report the GPU and the number of sequences next to it; the DFEW cache has
+  397,352 sequences at `interp 4`, so timings are not portable across machines.
+
+```bash
+t0=$(date +%s)
+python train.py ... --prepare-only --out runs/prep
+echo "cache_seconds=$(( $(date +%s) - t0 ))"
+
+t0=$(date +%s)
+python train.py ... --backbone gru_mhap --folds 5 --fixed-epochs --epochs 10
+echo "train_seconds=$(( $(date +%s) - t0 ))"
+```
+
+The standard DFEW protocol is `w16/s32`, `stride 8`, `interp 4`, official folds,
+10 fixed epochs and seed 42. The 3-band arm adds `--bands cA4,cD3,cD1`; the cache
+and feature width change, so it is timed separately.
+
 ## DFEW and LIRIS ablations
 
 The DFEW official-fold runs and the LIRIS pilot commands are documented in
