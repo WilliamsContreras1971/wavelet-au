@@ -367,16 +367,24 @@ number of sequences per clip.
 
 | Corpus | Window | Seq | Features | Sequences | Accuracy | UAR |
 |---|---|---|---|---|---|---|
+| CK+ | 16 | 16 | 353 | 4,407 | 95.10 | 94.43 |
+| CK+ | 32 | 16 | 705 | 3,789 | 97.65 | 97.20 |
 | CK+ | 16 | 32 | 353 | 3,789 | 97.99 | 97.81 |
 | CK+ | 32 | 32 | 705 | 3,178 | 99.02 | 98.88 |
 | CK+ | 16 | 64 | 353 | 2,581 | 99.61 | 99.45 |
 | CK+ | 32 | 64 | 705 | 2,040 | **99.71** | **99.63** |
 | CK+ | 32 | 64 | 485 (bands) | 2,040 | **99.75** | 99.60 |
+| MMI | 16 | 16 | 353 | 8,358 | 84.65 | 83.05 |
+| MMI | 32 | 16 | 705 | 7,946 | 87.30 | 85.83 |
 | MMI | 16 | 32 | 353 | 7,946 | 88.50 | 87.13 |
 | MMI | 32 | 32 | 705 | 7,536 | 91.11 | 90.00 |
 | MMI | 16 | 64 | 353 | 7,126 | 93.54 | 92.65 |
 | MMI | 32 | 64 | 705 | 6,716 | **95.06** | **94.28** |
 | MMI | 32 | 64 | 485 (bands) | 6,716 | 94.61 | 93.81 |
+
+At a fixed sequence length of 16, the 32-frame window helps on both corpora
+(CK+ +2.55 pp, MMI +2.65 pp accuracy), but 32 steps remain better than 16 steps;
+the window and the sequence length should be tuned together.
 
 The longer context helps on both corpora, but the comparison is **not
 apples-to-apples**: the number of sequences falls from 3,789 to 2,040 on CK+ and
