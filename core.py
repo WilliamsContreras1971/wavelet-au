@@ -16,7 +16,7 @@ import copy
 import json
 import random
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -30,11 +30,11 @@ from sklearn.metrics import accuracy_score, classification_report, f1_score, rec
 from torch.utils.data import DataLoader, Dataset
 from tqdm import tqdm
 
-__version__ = "0.5.2"
+__version__ = "0.6.0"
 
 CONTROL_COLUMNS = ("frame", "timestamp", "index")
 SIGNED_COLUMNS = ("valence", "arousal")
-WAVELET_AXES = ("temporal", "none", "channels")
+WAVELET_AXES = ("temporal", "none")
 
 
 # ---------------------------------------------------------------------------
@@ -48,8 +48,6 @@ class PreprocessConfig:
 
     * ``temporal`` (default): DWT along the 16 frames of each channel.
     * ``none``: raw flattened window, the ablation baseline.
-    * ``channels``: legacy transform across the descriptor vector of each frame
-      (385 features); kept for comparison with older code only.
     """
 
     window: int = 16
@@ -63,8 +61,6 @@ class PreprocessConfig:
     interp: int = 4
     include_va: bool = True
     zeros_as_missing: bool = False
-    #: Wavelet bands to keep, in ``wavedec`` order. ``None`` keeps all bands.
-    bands: Optional[Tuple[str, ...]] = None
 
     def validate(self) -> None:
         if self.axis not in WAVELET_AXES:
@@ -78,23 +74,14 @@ class PreprocessConfig:
                 f"temporal DWT with level={self.level} needs a window divisible by "
                 f"{2 ** self.level}; got {self.window}"
             )
-        if self.bands:
-            if self.axis != "temporal":
-                raise ValueError("band selection is only supported with axis='temporal'")
-            valid = set(band_names(self.level))
-            unknown = set(self.bands) - valid
-            if unknown:
-                raise ValueError(
-                    f"unknown bands {sorted(unknown)}; valid bands for level "
-                    f"{self.level}: {sorted(valid)}"
-                )
+
 
 
 @dataclass(frozen=True)
 class ModelConfig:
     """Classifier architecture."""
 
-    backbone: str = "gru"  # "gru" | "gru_attn" | "gru_mhap" | "bimamba" | "lstm_attn"
+    backbone: str = "gru_mhap"  # "gru_mhap" | "bimamba"
     d_model: int = 96
     n_layers: int = 4
     d_state: int = 16
@@ -102,33 +89,19 @@ class ModelConfig:
     expand: int = 2
     gru_hidden: int = 48
     gru_layers: int = 2
-    lstm_units: int = 128
     attention_heads: int = 4
     attention_ffn: int = 64
     dropout: float = 0.3
     head_dims: Tuple[int, int, int] = (128, 64, 32)
 
     def validate(self) -> None:
-        if self.backbone not in ("gru", "gru_attn", "gru_mhap", "bimamba", "lstm_attn"):
-            raise ValueError(
-                "backbone must be 'gru', 'gru_attn', 'gru_mhap', 'bimamba' or 'lstm_attn'"
-            )
+        if self.backbone not in ("gru_mhap", "bimamba"):
+            raise ValueError("backbone must be 'gru_mhap' or 'bimamba'")
 
 
 # ---------------------------------------------------------------------------
 # Wavelet features
 # ---------------------------------------------------------------------------
-def band_names(level: int) -> List[str]:
-    """Band names returned by ``pywt.wavedec`` for ``level``."""
-    return [f"cA{level}"] + [f"cD{j}" for j in range(level, 0, -1)]
-
-
-def band_indices(level: int, bands: Sequence[str]) -> List[int]:
-    """Map band names to positions in the ``wavedec`` coefficient list."""
-    names = band_names(level)
-    return [names.index(name) for name in bands]
-
-
 def coefficients_per_channel(config: PreprocessConfig) -> int:
     """Expected number of wavelet coefficients per channel (``2 ** level``)."""
     if config.axis != "temporal":
@@ -152,24 +125,14 @@ def wavelet_transform(window: np.ndarray, config: PreprocessConfig) -> np.ndarra
 
     if config.axis == "temporal":
         packed = []
-        selected = (
-            band_indices(config.level, config.bands) if config.bands else None
-        )
         for channel in range(window.shape[1]):
             coefficients = pywt.wavedec(
                 window[:, channel], config.wavelet, level=config.level, mode=config.mode
             )
-            if selected is not None:
-                coefficients = [coefficients[index] for index in selected]
             packed.append(np.concatenate(coefficients))
         return np.concatenate(packed)
 
-    # Legacy: transform across the descriptor vector of each frame.
-    packed = []
-    for frame in window:
-        coefficients = pywt.wavedec(frame, config.wavelet, level=config.level, mode=config.mode)
-        packed.append(np.concatenate(coefficients))
-    return np.concatenate(packed)
+    raise ValueError(f"unsupported axis: {config.axis!r}")
 
 
 def packed_dim(n_channels: int, config: PreprocessConfig) -> int:
@@ -181,14 +144,10 @@ def packed_dim(n_channels: int, config: PreprocessConfig) -> int:
             level=config.level,
             mode=config.mode,
         )
-        if config.bands:
-            coefficients = [coefficients[i] for i in band_indices(config.level, config.bands)]
         return n_channels * int(sum(len(block) for block in coefficients))
     if config.axis == "none":
         return n_channels * config.window
-    probe = np.zeros(n_channels, dtype=float)
-    per_frame = int(sum(len(c) for c in pywt.wavedec(probe, config.wavelet, level=config.level)))
-    return per_frame * config.window
+    raise ValueError(f"unsupported axis: {config.axis!r}")
 
 
 def extract_features(window: np.ndarray, config: PreprocessConfig) -> np.ndarray:
@@ -570,7 +529,7 @@ class BiMambaBlock(nn.Module):
         super().__init__()
         if not MAMBA_AVAILABLE:
             raise ImportError(
-                "mamba_ssm is not installed. Use --backbone gru, or install the "
+                "mamba_ssm is not installed. Use --backbone gru_mhap, or install the "
                 "CUDA build of PyTorch plus causal-conv1d and mamba-ssm."
             )
         self.forward_mamba = Mamba(
@@ -601,66 +560,6 @@ class BiMambaClassifier(nn.Module):
         for layer in self.layers:
             x = layer(x)
         return self.head(x.mean(dim=1))
-
-
-class GRUClassifier(nn.Module):
-    """Bidirectional GRU with the same projection and head as BiMamba.
-
-    ``gru_hidden`` is half of ``d_model`` so the concatenated directions have
-    the same width as the BiMamba output (96 by default).
-    """
-
-    def __init__(self, input_dim: int, n_classes: int, config: ModelConfig) -> None:
-        super().__init__()
-        self.proj_in = nn.Linear(input_dim, config.d_model)
-        self.gru = nn.GRU(
-            input_size=config.d_model,
-            hidden_size=config.gru_hidden,
-            num_layers=config.gru_layers,
-            batch_first=True,
-            bidirectional=True,
-            dropout=config.dropout if config.gru_layers > 1 else 0.0,
-        )
-        self.norm = nn.LayerNorm(2 * config.gru_hidden)
-        self.head = build_head(2 * config.gru_hidden, n_classes, config)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = self.proj_in(x)
-        x, _ = self.gru(x)
-        return self.head(self.norm(x).mean(dim=1))
-
-
-class GRUAttentionClassifier(nn.Module):
-    """Bidirectional GRU with additive attention pooling.
-
-    Same encoder as :class:`GRUClassifier`; the only change is that the 32 steps
-    are combined with a learned softmax weighting instead of a plain mean. This
-    isolates the effect of attention pooling without the multi-head block of the
-    LSTM model.
-    """
-
-    def __init__(self, input_dim: int, n_classes: int, config: ModelConfig) -> None:
-        super().__init__()
-        self.proj_in = nn.Linear(input_dim, config.d_model)
-        self.gru = nn.GRU(
-            input_size=config.d_model,
-            hidden_size=config.gru_hidden,
-            num_layers=config.gru_layers,
-            batch_first=True,
-            bidirectional=True,
-            dropout=config.dropout if config.gru_layers > 1 else 0.0,
-        )
-        self.norm = nn.LayerNorm(2 * config.gru_hidden)
-        self.pool_score = nn.Linear(2 * config.gru_hidden, 1)
-        self.head = build_head(2 * config.gru_hidden, n_classes, config)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = self.proj_in(x)
-        x, _ = self.gru(x)
-        x = self.norm(x)
-        scores = torch.tanh(self.pool_score(x)).squeeze(-1)
-        weights = torch.softmax(scores, dim=1).unsqueeze(-1)
-        return self.head((x * weights).sum(dim=1))
 
 
 class MultiHeadAttentionPooling(nn.Module):
@@ -720,76 +619,11 @@ class BiGRUMHAP(nn.Module):
         return self.head(self.pool(self.norm(x)))
 
 
-class AttentionBlock(nn.Module):
-    """Post-norm self-attention plus feed-forward block (paper 2 layout).
-
-    ``out = LayerNorm(x + MHA(x))`` followed by
-    ``out = LayerNorm(out + FFN(out))``. The Keras implementation in the
-    original LSTM paper used exactly this residual ordering.
-    """
-
-    def __init__(self, dim: int, heads: int, ffn_dim: int, dropout: float = 0.0) -> None:
-        super().__init__()
-        self.attention = nn.MultiheadAttention(
-            embed_dim=dim, num_heads=heads, dropout=dropout, batch_first=True
-        )
-        self.norm1 = nn.LayerNorm(dim)
-        self.norm2 = nn.LayerNorm(dim)
-        self.ffn = nn.Sequential(
-            nn.Linear(dim, ffn_dim),
-            nn.ReLU(),
-            nn.Linear(ffn_dim, dim),
-        )
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        attended, _ = self.attention(x, x, x, need_weights=False)
-        x = self.norm1(x + attended)
-        return self.norm2(x + self.ffn(x))
-
-
-class LSTMAttentionClassifier(nn.Module):
-    """The paper-2 encoder, reimplemented in PyTorch.
-
-    Input -> LSTM(``lstm_units``) -> self-attention block -> additive attention
-    pooling -> the shared four-layer MLP head. The original Keras model used a
-    single dense output layer; the shared head is used here so that the
-    comparison with GRU and BiMamba isolates the temporal encoder.
-    """
-
-    def __init__(self, input_dim: int, n_classes: int, config: ModelConfig) -> None:
-        super().__init__()
-        self.lstm = nn.LSTM(
-            input_size=input_dim,
-            hidden_size=config.lstm_units,
-            batch_first=True,
-            bidirectional=False,
-        )
-        self.attention = AttentionBlock(
-            config.lstm_units, config.attention_heads, config.attention_ffn
-        )
-        self.pool_score = nn.Linear(config.lstm_units, 1)
-        self.head = build_head(config.lstm_units, n_classes, config)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x, _ = self.lstm(x)
-        x = self.attention(x)
-        scores = torch.tanh(self.pool_score(x)).squeeze(-1)
-        weights = torch.softmax(scores, dim=1).unsqueeze(-1)
-        pooled = (x * weights).sum(dim=1)
-        return self.head(pooled)
-
-
 def build_model(input_dim: int, n_classes: int, config: ModelConfig) -> nn.Module:
     config.validate()
     if config.backbone == "bimamba":
         return BiMambaClassifier(input_dim, n_classes, config)
-    if config.backbone == "lstm_attn":
-        return LSTMAttentionClassifier(input_dim, n_classes, config)
-    if config.backbone == "gru_attn":
-        return GRUAttentionClassifier(input_dim, n_classes, config)
-    if config.backbone == "gru_mhap":
-        return BiGRUMHAP(input_dim, n_classes, config)
-    return GRUClassifier(input_dim, n_classes, config)
+    return BiGRUMHAP(input_dim, n_classes, config)
 
 
 # ---------------------------------------------------------------------------
@@ -998,10 +832,16 @@ def load_checkpoint(path: str | Path) -> Tuple[Dict[str, torch.Tensor], Dict]:
     return payload["state_dict"], payload.get("metadata", {})
 
 
+def _known_fields(cls, payload: Dict) -> Dict:
+    """Drop keys that older checkpoints carried but this version no longer uses."""
+    allowed = {field.name for field in fields(cls)}
+    return {key: value for key, value in payload.items() if key in allowed}
+
+
 def metadata_to_configs(metadata: Dict) -> Tuple[PreprocessConfig, ModelConfig]:
-    preprocess = PreprocessConfig(**metadata["preprocess"])
+    preprocess = PreprocessConfig(**_known_fields(PreprocessConfig, metadata["preprocess"]))
     preprocess.validate()
-    model_config = ModelConfig(**metadata["model"])
+    model_config = ModelConfig(**_known_fields(ModelConfig, metadata["model"]))
     return preprocess, model_config
 
 

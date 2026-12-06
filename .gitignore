@@ -37,3 +37,6 @@ examples/*.csv
 
 # Internal report, kept local.
 docs/REPORT_*.md
+
+# Internal reports, not published.
+docs/experiments/REPORT_*.md

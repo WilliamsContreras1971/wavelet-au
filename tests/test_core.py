@@ -24,6 +24,7 @@ from core import (
     extract_features,
     interpolate_akima,
     load_checkpoint,
+    metadata_to_configs,
     packed_dim,
     save_checkpoint,
     wavelet_transform,
@@ -108,37 +109,6 @@ def test_no_wavelet_baseline_has_the_same_width():
     window = make_window(seed=4)
     assert packed_dim(22, config) == 352
     np.testing.assert_array_equal(wavelet_transform(window, config), window.reshape(-1))
-
-
-def test_band_selection_reduces_the_feature_width():
-    config = PreprocessConfig(bands=("cA4", "cD3", "cD1"))
-    # 16-sample channel -> cA4=1, cD3=2, cD1=8 => 11 coefficients per channel
-    assert packed_dim(22, config) == 22 * 11
-    features = extract_features(make_window(), config)
-    assert features.shape == (242,)
-
-
-def test_band_selection_matches_manual_concatenation():
-    window = make_window(seed=7)
-    config = PreprocessConfig(bands=("cD4", "cD3", "cD1"))
-    features = wavelet_transform(window, config)
-    selected = [1, 2, 4]
-    manual = []
-    for channel in range(window.shape[1]):
-        coeffs = pywt.wavedec(window[:, channel], "db1", level=4, mode="periodization")
-        manual.append(np.concatenate([coeffs[i] for i in selected]))
-    np.testing.assert_allclose(features, np.concatenate(manual))
-
-
-def test_invalid_band_is_rejected():
-    with pytest.raises(ValueError):
-        PreprocessConfig(bands=("cA4", "cD9")).validate()
-
-
-def test_legacy_channel_axis_is_385():
-    config = PreprocessConfig(axis="channels")
-    assert packed_dim(22, config) == 384
-    assert extract_features(make_window(), config).shape == (384,)
 
 
 def test_level_must_divide_the_window():
@@ -231,31 +201,6 @@ def test_legacy_metadata_columns_are_accepted(tmp_path):
 # ---------------------------------------------------------------------------
 # Models, metrics and checkpoints
 # ---------------------------------------------------------------------------
-def test_gru_forward_on_cpu():
-    model = build_model(353, 3, ModelConfig(backbone="gru"))
-    model.eval()
-    with torch.no_grad():
-        logits = model(torch.randn(4, 32, 353))
-    assert logits.shape == (4, 3)
-
-
-def test_lstm_attention_forward_on_cpu():
-    model = build_model(353, 3, ModelConfig(backbone="lstm_attn"))
-    model.eval()
-    with torch.no_grad():
-        logits = model(torch.randn(4, 32, 353))
-    assert logits.shape == (4, 3)
-    assert 300_000 < sum(p.numel() for p in model.parameters()) < 500_000
-
-
-def test_gru_attention_forward_on_cpu():
-    model = build_model(353, 3, ModelConfig(backbone="gru_attn"))
-    model.eval()
-    with torch.no_grad():
-        logits = model(torch.randn(4, 32, 353))
-    assert logits.shape == (4, 3)
-
-
 def test_gru_mhap_forward_on_cpu():
     model = build_model(353, 3, ModelConfig(backbone="gru_mhap"))
     model.eval()
@@ -296,13 +241,23 @@ def test_demo_summary_format():
     assert comma.splitlines()[0] == "clip.csv | 36 sequences | Surprise (0,615)"
 
 
+def test_old_metadata_with_removed_keys_loads():
+    metadata = {
+        "preprocess": {**PreprocessConfig().__dict__, "bands": ["cA4", "cD3", "cD1"]},
+        "model": {**ModelConfig().__dict__, "lstm_units": 128},
+    }
+    preprocess, model_config = metadata_to_configs(metadata)
+    assert preprocess.axis == "temporal"
+    assert model_config.backbone == "gru_mhap"
+
+
 def test_checkpoint_roundtrip(tmp_path):
-    model = build_model(353, 3, ModelConfig(backbone="gru"))
+    model = build_model(353, 3, ModelConfig(backbone="gru_mhap"))
     metadata = {
         "classes": ["a", "b", "c"],
         "input_dim": 353,
         "preprocess": PreprocessConfig().__dict__,
-        "model": ModelConfig(backbone="gru").__dict__,
+        "model": ModelConfig(backbone="gru_mhap").__dict__,
     }
     path = save_checkpoint(tmp_path / "model.pth", model, metadata)
     state, loaded = load_checkpoint(path)

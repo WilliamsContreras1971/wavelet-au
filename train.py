@@ -3,7 +3,7 @@
 Examples
 --------
     python train.py --data data/synthetic --labels data/synthetic/labels.csv \
-        --backbone gru --out runs/demo
+        --backbone gru_mhap --out runs/demo
 
     python train.py --data data/CK_PyFeat --labels data/ck_labels.csv \
         --backbone bimamba --group-col subject --folds 5 --out runs/ck
@@ -60,23 +60,18 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="build or load the cache and exit without training",
     )
-    parser.add_argument("--backbone", choices=("gru", "gru_attn", "gru_mhap", "bimamba", "lstm_attn"), default="gru")
+    parser.add_argument("--backbone", choices=("gru_mhap", "bimamba"), default="gru_mhap")
     parser.add_argument("--window", type=int, default=16)
     parser.add_argument("--seq-len", type=int, default=32)
     parser.add_argument("--stride", type=int, default=8)
     parser.add_argument("--level", type=int, default=4)
     parser.add_argument("--wavelet", default="db1")
     parser.add_argument("--mode", choices=("periodization", "symmetric"), default="periodization")
-    parser.add_argument("--axis", choices=("temporal", "none", "channels"), default="temporal")
+    parser.add_argument("--axis", choices=("temporal", "none"), default="temporal")
     parser.add_argument("--fps", type=float, default=30.0)
     parser.add_argument("--interp", type=int, default=4)
     parser.add_argument("--no-va", action="store_true", help="use action units only")
     parser.add_argument("--zeros-as-missing", action="store_true")
-    parser.add_argument(
-        "--bands",
-        default=None,
-        help="comma-separated wavelet bands to keep, e.g. cA4,cD3,cD1 (default: all)",
-    )
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--final-epochs", type=int, default=0, help="0 = mean best epochs across folds")
@@ -95,7 +90,6 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--device", default=None)
     parser.add_argument("--d-model", type=int, default=96)
     parser.add_argument("--n-layers", type=int, default=4)
-    parser.add_argument("--lstm-units", type=int, default=128)
     parser.add_argument("--gru-hidden", type=int, default=48)
     parser.add_argument("--gru-layers", type=int, default=2)
     parser.add_argument("--attention-heads", type=int, default=4)
@@ -115,11 +109,6 @@ def make_preprocess(args: argparse.Namespace) -> PreprocessConfig:
         interp=args.interp,
         include_va=not args.no_va,
         zeros_as_missing=args.zeros_as_missing,
-        bands=(
-            tuple(part.strip() for part in args.bands.split(",") if part.strip())
-            if args.bands
-            else None
-        ),
     )
     config.validate()
     return config
@@ -133,7 +122,6 @@ def make_model_config(args: argparse.Namespace, backbone: str) -> ModelConfig:
         gru_hidden=args.gru_hidden,
         gru_layers=args.gru_layers,
         attention_heads=args.attention_heads,
-        lstm_units=args.lstm_units,
     )
     config.validate()
     return config
@@ -145,7 +133,7 @@ def resolve_device(requested: Optional[str], backbone: str) -> torch.device:
         if device.type != "cuda":
             raise RuntimeError(
                 "the BiMamba backbone needs a CUDA device (the Mamba kernels have no CPU "
-                "fallback). Use --backbone gru or run on a GPU."
+                "fallback). Use --backbone gru_mhap or run on a GPU."
             )
     return device
 
@@ -177,10 +165,9 @@ def load_or_build(args: argparse.Namespace, preprocess: PreprocessConfig):
         # A single cache directory is shared by every axis/interp/window; give
         # each configuration its own subdirectory so switching arms never
         # overwrites or rebuilds another configuration's features.
-        bands_tag = "b-" + "-".join(preprocess.bands) if preprocess.bands else "b-all"
         cache = cache / (
             f"axis-{preprocess.axis}_i{preprocess.interp}_w{preprocess.window}"
-            f"_l{preprocess.level}_s{preprocess.seq_len}_{preprocess.stride}_{bands_tag}"
+            f"_l{preprocess.level}_s{preprocess.seq_len}_{preprocess.stride}"
         )
     meta_path = cache / "meta.json" if cache else None
     expected = {

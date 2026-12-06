@@ -1,7 +1,6 @@
 # NOTICE
 
-This repository contains code, documentation and one small demonstration
-checkpoint.
+This repository contains code, documentation and published checkpoints.
 
 ## Code
 
@@ -10,14 +9,15 @@ The source code is licensed under the Apache License 2.0 (see `LICENSE`).
 ## Third-party software
 
 The code builds on PyTorch, PyWavelets, SciPy, NumPy, pandas, scikit-learn and
-(optionally) Py-Feat and mamba-ssm. Each project keeps its own licence; see
-`docs/THIRD_PARTY.md` for the list and the upstream links.
+(optionally) Py-Feat and mamba-ssm. Each project keeps its own licence; see the
+upstream projects for the corresponding terms.
 
 ## Model weights
 
 The weights distributed in this repository are:
 
-- `models/mmi_gru_temporal.pth` (141,670 parameters, MMI demo, CPU),
+- `models/mmi_gru_mhap_temporal_353.pt` (179,206 parameters, MMI demo, CPU),
+- `models/dfew_gru_mhap_i1_temporal_353.pt` (179,239 parameters, DFEW expert),
 - `models/ckplus_bimamba4_temporal_353.pt` (603,430 parameters, CK+ expert),
 - `models/mmi_bimamba4_temporal_353.pt` (603,430 parameters, MMI expert).
 

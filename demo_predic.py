@@ -3,12 +3,12 @@
 Unlike ``predict.py`` (which writes a full CSV), this script prints one summary
 block per descriptor file, for quick demos:
 
-    happiness.csv | 37 sequences | Happiness (0.710)
-      Anger 0.015 · Disgust 0.019 · Fear 0.090 · Sadness 0.016 · Surprise 0.150
+    happiness.csv | 37 sequences | Happiness (0.705)
+      Anger 0.005 · Disgust 0.008 · Fear 0.157 · Sadness 0.007 · Surprise 0.117
 
 Usage
 -----
-    python demo_predic.py --model models/mmi_gru_temporal.pth \
+    python demo_predic.py --model models/mmi_gru_mhap_temporal_353.pt \
         --data examples/own_clips
 """
 

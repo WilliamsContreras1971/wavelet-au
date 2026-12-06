@@ -1,105 +1,52 @@
 # Method
 
-## 1. Descriptor trajectories
+## Pipeline
 
-For each clip, Py-Feat produces one row per frame with 20 action units, gaze and
-valence/arousal. The toolkit keeps the AU channels and, optionally, valence and
-arousal: 22 channels in total.
+1. **Descriptor extraction.** Py-Feat (`Detectorv2`) returns 20 standard AUs,
+   gaze and valence/arousal for each frame. The toolkit keeps the AUs and,
+   optionally, valence and arousal: 22 channels in total.
+2. **Temporal resampling.** Each channel is upsampled with Akima interpolation
+   (`--interp 1/2/4`). Interpolation is applied after extraction, per channel.
+3. **Windowing.** A sliding window of 16 frames, stride 8, is cut over the
+   resampled trajectory.
+4. **Wavelet.** A four-level Haar (`db1`) DWT is applied **along time** to each
+   channel, with `periodization` boundaries:
 
-## 2. Temporal resampling
+   ```text
+   cA4, cD4, cD3, cD2, cD1 -> 1 + 1 + 2 + 4 + 8 = 16 coefficients
+   ```
 
-`interpolate_akima` upsamples each channel by `--interp` (default 4) using local
-Akima interpolation. Zeros are **not** treated as missing by default: in Py-Feat
-output a zero AU intensity means "not active". Pass `--zeros-as-missing` to
-reproduce the legacy behaviour in which zero detections are interpolated over.
+5. **Packing.** 22 channels × 16 coefficients = **352** features; the normalised
+   timestamp of the first frame is appended → **353** features per step.
+6. **Sequence.** 32 consecutive steps (stride 8) form one sample.
 
-## 3. Wavelet packing
+## Two feature axes
 
-For a window of `--window` frames (default 16):
+| Axis | What it does | Width |
+|---|---|---|
+| `temporal` | Haar DWT along the 16 frames of each channel | 353 |
+| `none` | Flattens the raw 16 × 22 window | 353 |
 
-```
-for each channel c:
-    coefficients = pywt.wavedec(window[:, c], wavelet="db1", level=4, mode=mode)
-    # cA4, cD4, cD3, cD2, cD1 -> 1 + 1 + 2 + 4 + 8 = 16 coefficients
-features = concatenate(coefficients of channel 0, channel 1, ...)
-```
+`none` is the compute-matched ablation of the wavelet: same model, same input
+width, same cost. Use it whenever you want to know whether the transform is
+helping on your corpus.
 
-* `16 = 2^4`, so a four-level Haar DWT is critically sampled: no padding is
-  needed and `waverec` reconstructs the window exactly.
-* 22 channels × 16 coefficients = **352** features.
-* One normalised timestamp is prepended to each step → **353** features.
-* Ordering is channel-major (all 16 coefficients of AU01, then AU02, ...).
-  `--axis none` flattens the raw window instead and yields the same 353 width,
-  so it isolates the contribution of the wavelet itself.
+## Backbones
 
-`--mode` selects the boundary convention:
+| Backbone | Encoder | Parameters | Device |
+|---|---|---|---|
+| `gru_mhap` | linear projection → bidirectional GRU (2 layers, 48 per direction) → LayerNorm → learned-query 4-head attention pooling → 4-layer MLP head | 179,206 | CPU or GPU |
+| `bimamba` | linear projection → 4 residual BiMamba blocks (d_model 96, d_state 16, d_conv 4, expand 2) → attention pooling → MLP head | 603,430 | CUDA only |
 
-| Mode | Behaviour |
-|---|---|
-| `periodization` (default) | circular boundary, no artificial extension; exact reconstruction |
-| `symmetric` | mirrors the edge before filtering |
+GRU-MHAP is the efficient default. BiMamba is the GPU ceiling; the Mamba kernels
+have no CPU fallback.
 
-`--bands` accepts a comma-separated subset of the bands returned by
-`wavedec` (for level 4: `cA4,cD4,cD3,cD2,cD1`). Selection is only supported with
-`axis='temporal'`; it changes the input width, so the cache and the model are
-rebuilt for each selection.
+## Training
 
-`--axis channels` is the legacy transform used by older code: it applies the
-DWT across the 22 channels of each frame, producing 384 features (385 with the
-timestamp). It is kept only for comparison and is not recommended.
-
-## 4. Sequences
-
-Packed windows advance one frame at a time. Consecutive windows are grouped into
-sequences of `--seq-len` steps (default 32) with `--stride` (default 8). The
-result is a tensor `(n_sequences, 32, 353)`.
-
-## 5. Classifier
-
-Two backbones share the same input projection and the same four-layer MLP head
-(96 → 128 → 64 → 32 → classes, LayerNorm + ReLU + dropout 0.3):
-
-* **GRU** (default): bidirectional GRU, hidden 48 per direction, two layers,
-  global mean pooling. Runs on CPU.
-* **BiMamba**: four residual bidirectional Mamba blocks (`d_model=96`,
-  `d_state=16`, `d_conv=4`, `expand=2`). Requires a CUDA build of PyTorch and
-  the compiled `mamba-ssm` kernels.
-* **GRU + multi-head attention pooling** (`--backbone gru_mhap`): the same
-  bidirectional GRU, followed by a learned-query, four-head attention pooling
-  block. It is the encoder used by the transfer study; 179,206 parameters with
-  the default widths.
-* **GRU + additive attention pooling** (`--backbone gru_attn`): the same bidirectional
-  GRU as above, but the 32 steps are combined with a learned softmax weighting
-  instead of a mean. Isolates attention pooling from the multi-head block.
-* **LSTM + attention** (`--backbone lstm_attn`): the encoder of the earlier
-  Wavelet-LSTM work, reimplemented in PyTorch. Input -> LSTM(128) -> post-norm
-  self-attention block (4 heads, FFN 64) -> additive attention pooling -> the
-  same four-layer head. The original Keras model ended in a single dense layer;
-  the shared head is used here so that the three backbones differ only in the
-  temporal encoder. It is the heaviest backbone: on DFEW at `interp 4`
-  (397k sequences) the cache is 17.9 GB, training peaks at ~35 GB RSS and one
-  5-fold arm takes ~50 min; the data pipeline, not the GPU, is the bottleneck.
-
-## 6. Training and metrics
-
-`train.py` runs a stratified k-fold (default 5) and then trains a final model on
-100 % of the data for the mean number of best epochs. Reported metrics per fold
-and as mean ± standard deviation:
-
-* Accuracy.
-* UAR — unweighted average recall (macro recall).
-* Weighted F1.
-
-WAR (weighted average recall) is identical to accuracy for single-label
-classification and is therefore not reported separately.
-
-The checkpoint stores the weights plus the full preprocessing and model
-configuration, so `predict.py` cannot silently use a different feature
-definition.
-
-## 7. Known limitation: overlapping windows
-
-Adjacent sequences share frames. A random sequence-level k-fold therefore leaks
-temporal context and overestimates performance. Use `--group-col` with a
-`subject` column for a grouped split whenever the number is meant to generalise.
-This is a property of the evaluation protocol, not of the wavelet stage.
+- 5-fold cross-validation (random at sequence level by default; grouped when
+  `--group-col` is given).
+- Cross-entropy, AdamW (`lr 1e-4`, `weight_decay 0.05`), cosine annealing.
+- Selection on UAR by default; `--fixed-epochs` disables early stopping.
+- The final model is fitted on 100 % of the data for the mean best epoch.
+- Checkpoints store the class list, input width, preprocessing and model config,
+  so inference does not repeat any flag.

@@ -1,11 +1,11 @@
-# Minimal CPU-only environment for the GRU backbones and the demo scripts.
+# Minimal CPU-only environment for GRU-MHAP and the demo scripts.
 #
 #   python -m venv .venv
 #   source .venv/bin/activate
 #   pip install -r requirements-gru.txt
 #
 # This is enough to run:
-#   - train.py --backbone gru / gru_attn
+#   - train.py --backbone gru_mhap
 #   - predict.py
 #   - demo_predic.py
 #   - pytest
