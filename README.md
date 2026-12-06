@@ -319,6 +319,16 @@ subject-independent; see
 [`docs/RESULTS.md`](docs/RESULTS.md#converged-source-training-2026-12). The two
 checkpoints are in [`models/`](models/) under CC BY-NC 4.0.
 
+### GRU-MHAP and longer context (2026-12)
+
+A BiGRU with four-head attention pooling (`--backbone gru_mhap`, 179,206
+parameters) reproduces the transfer-study source numbers: CK+ 97.99/0.9781 and
+MMI 88.50/0.8713 in 30 epochs. Keeping only `cA4,cD3,cD1` cuts the input from
+353 to 243 features without a loss, and a 32-frame window with 64 steps reaches
+99.71/0.9963 on CK+ and 95.06/0.9428 on MMI. These comparisons use random,
+overlapping folds and different sequence counts; see
+[`docs/RESULTS.md`](docs/RESULTS.md#gru-mhap-band-selection-and-longer-context-2026-12).
+
 ## Computational cost and memory
 
 The two feature axes produce the same 353 inputs, so the model, FLOPs and

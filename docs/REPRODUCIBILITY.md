@@ -63,6 +63,31 @@ batch 32, augmentation on, UAR monitor, patience 7). The cache lives in a
 per-configuration subdirectory, so `--interp 4` must be repeated at training
 time. Expect small differences from seed noise rather than a different protocol.
 
+## GRU-MHAP, bands and longer context (2026-12)
+
+```bash
+# GRU-MHAP source expert (2 layers, 179,206 parameters)
+python train.py --data /path/to/CK_PyFeat --labels /path/to/ckplus.csv \
+    --cache runs/ck_mhap --interp 4 --backbone gru_mhap --folds 5 \
+    --epochs 30 --patience 7 --out runs/ck_gru_mhap
+
+# Keep only three bands (243 features)
+python train.py --data /path/to/CK_PyFeat --labels /path/to/ckplus.csv \
+    --cache runs/ck_mhap --interp 4 --bands cA4,cD3,cD1 \
+    --backbone gru_mhap --folds 5 --epochs 30 --patience 7 \
+    --out runs/ck_gru_mhap_A4D3D1
+
+# Longer context: 32-frame window (705 features) and 64 steps
+python train.py --data /path/to/MMI_PyFeat --labels /path/to/mmi.csv \
+    --cache runs/mmi_mhap --interp 4 --window 32 --seq-len 64 \
+    --backbone gru_mhap --folds 5 --epochs 30 --patience 7 \
+    --out runs/mmi_gru_mhap_w32s64
+```
+
+The cache key includes window, sequence length and band selection, so each
+configuration builds its own subdirectory. The number of sequences changes with
+these settings; report it alongside accuracy and UAR.
+
 ## DFEW and LIRIS ablations
 
 The DFEW official-fold runs and the LIRIS pilot commands are documented in

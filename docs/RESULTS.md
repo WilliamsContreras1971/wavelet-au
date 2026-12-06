@@ -339,6 +339,53 @@ Additional caveats:
 
 Raw rows: [`results/source_training_2026_12.csv`](../results/source_training_2026_12.csv).
 
+## GRU-MHAP, band selection and longer context (2026-12)
+
+A bidirectional GRU with four-head attention pooling (`gru_mhap`, 179,206
+parameters) was added to `core.py`. With the same 30-epoch/early-stopping budget
+it reproduces the companion transfer study: CK+ 97.99/0.9781 and MMI
+88.50/0.8713 (companion: 97.60/0.9720 and 88.50/0.8714).
+
+### Band selection (`--bands cA4,cD3,cD1`)
+
+| Corpus | Bands | Features | Sequences | Accuracy | UAR | F1 |
+|---|---|---|---|---|---|---|
+| CK+ | all | 353 | 3,789 | 97.99 | 97.81 | 98.00 |
+| CK+ | cA4,cD3,cD1 | **243** | 3,789 | **98.15** | **97.83** | **98.15** |
+| MMI | all | 353 | 7,946 | 88.50 | 87.13 | 88.38 |
+| MMI | cA4,cD3,cD1 | **243** | 7,946 | **88.88** | **87.56** | **88.77** |
+
+Keeping three of the five bands removes 31 % of the input width without a loss;
+the gain is small and should be read as neutral-to-slightly-positive, not as a
+new state of the art.
+
+### Window and sequence length
+
+`--window 32` doubles the temporal span and gives 705 features
+(`22 × 32 + 1`). `--seq-len 64` doubles the number of steps and reduces the
+number of sequences per clip.
+
+| Corpus | Window | Seq | Features | Sequences | Accuracy | UAR |
+|---|---|---|---|---|---|---|
+| CK+ | 16 | 32 | 353 | 3,789 | 97.99 | 97.81 |
+| CK+ | 32 | 32 | 705 | 3,178 | 99.02 | 98.88 |
+| CK+ | 16 | 64 | 353 | 2,581 | 99.61 | 99.45 |
+| CK+ | 32 | 64 | 705 | 2,040 | **99.71** | **99.63** |
+| CK+ | 32 | 64 | 485 (bands) | 2,040 | **99.75** | 99.60 |
+| MMI | 16 | 32 | 353 | 7,946 | 88.50 | 87.13 |
+| MMI | 32 | 32 | 705 | 7,536 | 91.11 | 90.00 |
+| MMI | 16 | 64 | 353 | 7,126 | 93.54 | 92.65 |
+| MMI | 32 | 64 | 705 | 6,716 | **95.06** | **94.28** |
+| MMI | 32 | 64 | 485 (bands) | 6,716 | 94.61 | 93.81 |
+
+The longer context helps on both corpora, but the comparison is **not
+apples-to-apples**: the number of sequences falls from 3,789 to 2,040 on CK+ and
+from 7,946 to 6,716 on MMI, and the random folds overlap. Longer, fewer
+sequences can look better without a better model. The band reduction helps at
+16/32 but is slightly worse at 32/64, so the two choices interact.
+
+Raw rows: [`results/gru_mhap_exploration_2026_12.csv`](../results/gru_mhap_exploration_2026_12.csv).
+
 ## LIRIS-CSE: an inconclusive pilot
 
 The same comparison on LIRIS-CSE (196 clips, 12 children, subject-grouped
