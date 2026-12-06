@@ -213,6 +213,33 @@ Two conclusions:
 
 Raw rows: [`results/dfew_standard_2026_12.csv`](../results/dfew_standard_2026_12.csv).
 
+### Interpolation factor on DFEW (2026-12)
+
+All rows keep the temporal representation (353 features), `w16/s32`, stride 8,
+official folds, 10 fixed epochs and seed 42; only the Akima factor changes.
+
+| Backbone | interp | Sequences | Accuracy | UAR | F1 | Cache (s) | Train (s) |
+|---|---|---|---|---|---|---|---|
+| GRU-MHAP | 1 | 57,600 | **62.98** | **47.39** | 61.47 | 269 | **460** |
+| GRU-MHAP | 2 | 172,979 | 61.84 | 47.26 | 60.63 | 514 | 1,113 |
+| GRU-MHAP | 4 | 397,352 | 60.27 | 46.32 | 59.13 | 1,009 | 2,708 |
+| BiMamba | 1 | 57,600 | **60.68** | **47.04** | 60.04 | 269 | 827 |
+| BiMamba | 2 | 172,979 | 54.95 | 43.33 | 54.58 | 514 | 2,393 |
+| BiMamba | 4 | 397,352 | 50.43 | 40.02 | 50.22 | 1,009 | 5,179 |
+
+**i1 wins for both backbones.** On this large corpus, upsampling adds sequences
+and wall-clock time without improving accuracy; i2 recovers part of the loss of
+i4 but does not beat i1. The effect is much stronger for BiMamba (about −5.7 pp
+from i1 to i2, another −4.5 pp to i4) than for GRU-MHAP (−1.1 pp and −1.6 pp).
+
+This does not rule out a benefit on small corpora with very short clips: more
+interpolation can give the sequence model enough steps. That is the motivation
+for testing i2 on CK+ and MMI, where many clips are only a few frames long.
+
+Related work: [`docs/INTERPOLATION.md`](INTERPOLATION.md).
+
+Raw rows: [`results/dfew_interpolation_2026_12.csv`](../results/dfew_interpolation_2026_12.csv).
+
 ## Scale ablation: interpolation factor (DFEW, GRU)
 
 The 2x and 4x variants were built from the same 30 fps descriptor tables as the

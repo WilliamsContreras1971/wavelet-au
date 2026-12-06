@@ -1,0 +1,7 @@
+corpus,backbone,interp,features,sequences,parameters,accuracy,uar,f1_weighted,cache_seconds,train_seconds,budget,seed,run,weights
+DFEW,gru_mhap,1,353,57600,179206,62.98,47.39,61.47,269,460,10-fixed,42,runs/dfew_i1std_gru_mhap,not distributed
+DFEW,gru_mhap,2,353,172979,179206,61.84,47.26,60.63,514,1113,10-fixed,42,runs/dfew_i2std_gru_mhap,not distributed
+DFEW,gru_mhap,4,353,397352,179206,60.27,46.32,59.13,1009,2708,10-fixed,42,runs/dfew_std_gru_mhap_all,not distributed
+DFEW,bimamba,1,353,57600,603430,60.68,47.04,60.04,269,827,10-fixed,42,runs/dfew_i1std_bimamba_all,not distributed
+DFEW,bimamba,2,353,172979,603430,54.95,43.33,54.58,514,2393,10-fixed,42,runs/dfew_i2std_bimamba,not distributed
+DFEW,bimamba,4,353,397352,603430,50.43,40.02,50.22,1009,5179,10-fixed,42,runs/dfew_std_bimamba_all,not distributed
