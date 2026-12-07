@@ -201,6 +201,15 @@ def test_legacy_metadata_columns_are_accepted(tmp_path):
 # ---------------------------------------------------------------------------
 # Models, metrics and checkpoints
 # ---------------------------------------------------------------------------
+def test_lstm_attention_forward_on_cpu():
+    model = build_model(353, 3, ModelConfig(backbone="lstm_attn"))
+    model.eval()
+    with torch.no_grad():
+        logits = model(torch.randn(4, 32, 353))
+    assert logits.shape == (4, 3)
+    assert 300_000 < sum(p.numel() for p in model.parameters()) < 500_000
+
+
 def test_gru_mhap_forward_on_cpu():
     model = build_model(353, 3, ModelConfig(backbone="gru_mhap"))
     model.eval()

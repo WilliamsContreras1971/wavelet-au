@@ -13,11 +13,11 @@
 
 A compact toolkit to **turn AU/VA trajectories into multiresolution temporal
 features**, train a sequence classifier, and predict emotions from short clips.
-It is deliberately small: two feature axes, two backbones, one data contract.
+It is deliberately small: two feature axes, two supported backbones, one data contract. The LSTM+attention encoder from the earlier project is kept for continuity, without published weights.
 
 - **Temporal Haar DWT** per AU channel over a 16-frame window → 353 features.
 - **Two axes**: `temporal` (wavelet) and `none` (raw window, the ablation).
-- **Two backbones**: `gru_mhap` (efficient, CPU/GPU) and `bimamba` (GPU).
+- **Backbones**: `gru_mhap` (efficient, CPU/GPU) and `bimamba` (GPU); `lstm_attn` is kept as the legacy encoder.
 - **Self-describing checkpoints**: preprocessing and classes travel with the `.pt`.
 - **Py-Feat extractor** included for videos.
 
@@ -27,7 +27,7 @@ It is deliberately small: two feature axes, two backbones, one data contract.
 |---|---|
 | Does the temporal wavelet help? | A compute-matched `temporal` vs `none` switch |
 | How much context? | `--window` (16/32) and `--seq-len` (32/64) |
-| Which encoder? | GRU-MHAP for efficiency; BiMamba for the GPU ceiling |
+| Which encoder? | GRU-MHAP for efficiency; BiMamba for the GPU ceiling; LSTM+attention for continuity with the earlier project |
 | Can I use it on my videos? | `extract.py` → CSV → `train.py` → `predict.py` |
 | Can I try it without data? | A CPU demo with the author's own clips |
 
@@ -62,7 +62,7 @@ per channel. Only the last step differs.
 TRAINING
   video dataset -> AU + V-A extraction (Py-Feat) -> Akima upscale
                 -> Haar DWT, 16-frame windows -> train / validate
-                -> GRU-MHAP or BiMamba -> model.pt
+                -> GRU-MHAP, BiMamba or LSTM+attention -> model.pt
 
 INFERENCE
   subject video -> AU + V-A extraction (Py-Feat) -> Akima upscale
@@ -82,7 +82,7 @@ flags to repeat and no configuration to keep in sync.
 | Sequence | 32 steps | `64` helps when clips are long enough; it reduces the number of sequences |
 | Stride | 8 | Keep it fixed when comparing window or sequence length |
 | Interpolation | 4x for short clips; validate 1x on large corpora | On DFEW, 1x is best and cheapest; upsampling is not free |
-| Backbone | `gru_mhap` | CPU/GPU, 179k parameters; `bimamba` needs CUDA and 603k parameters |
+| Backbone | `gru_mhap` | CPU/GPU, 179k parameters; `bimamba` needs CUDA and 603k parameters; `lstm_attn` is the legacy single-layer LSTM (no weights distributed) |
 
 The recommended default is `w16/s32`, stride 8, `gru_mhap`. Use `bimamba` when a
 GPU is available and you want the accuracy ceiling; use `--axis none` whenever
@@ -135,7 +135,7 @@ is a toolkit for measuring that, not a claim of a universal win.
 | `mmi_bimamba4_temporal_353.pt` | MMI | BiMamba-4 | 6 | 603,430 | CC BY-NC 4.0 |
 
 See [`models/README.md`](models/README.md) for metrics, checksums and loading.
-No dataset images or descriptor tables are distributed.
+No dataset images or descriptor tables are distributed. No LSTM checkpoint is included; the encoder is kept for continuity with the earlier project.
 
 ## Repository layout
 
@@ -295,6 +295,7 @@ are identical; the DWT adds ~35 ms per clip at preprocessing only.
 |---|---|---|---|
 | GRU-MHAP | 179,206 | light | CPU or GPU; the default |
 | BiMamba-4 | 603,430 | medium | compiled CUDA kernels |
+| LSTM+attention (legacy) | 357,956 | heavy | single LSTM layer + 4-head self-attention; no published checkpoint |
 
 The sequence cache lives under `--cache` in per-configuration subdirectories
 (`axis-..._i..._w...`), so switching axis, interpolation or window never

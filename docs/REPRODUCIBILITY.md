@@ -50,6 +50,18 @@ python train.py --data "$DATA" --labels "$LABELS" --fold-col fold \
 
 For the raw-window ablation add `--axis none`.
 
+## Legacy LSTM encoder
+
+`lstm_attn` is kept for continuity with the earlier Wavelet-LSTM project. It is
+a single LSTM layer (128 units), post-norm self-attention (4 heads, FFN 64),
+additive pooling and the shared MLP head; no checkpoint is distributed.
+
+```bash
+python train.py --data /path/to/CK_PyFeat --labels /path/to/ckplus.csv \
+    --cache runs/ck --interp 8 --backbone lstm_attn --lstm-units 128 \
+    --folds 5 --epochs 30 --patience 7 --out runs/ck_lstm_attn
+```
+
 ## CK+ and MMI source experts
 
 ```bash

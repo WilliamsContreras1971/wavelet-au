@@ -30,7 +30,7 @@ from sklearn.metrics import accuracy_score, classification_report, f1_score, rec
 from torch.utils.data import DataLoader, Dataset
 from tqdm import tqdm
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 
 CONTROL_COLUMNS = ("frame", "timestamp", "index")
 SIGNED_COLUMNS = ("valence", "arousal")
@@ -81,7 +81,7 @@ class PreprocessConfig:
 class ModelConfig:
     """Classifier architecture."""
 
-    backbone: str = "gru_mhap"  # "gru_mhap" | "bimamba"
+    backbone: str = "gru_mhap"  # "gru_mhap" | "bimamba" | "lstm_attn"
     d_model: int = 96
     n_layers: int = 4
     d_state: int = 16
@@ -89,14 +89,15 @@ class ModelConfig:
     expand: int = 2
     gru_hidden: int = 48
     gru_layers: int = 2
+    lstm_units: int = 128
     attention_heads: int = 4
     attention_ffn: int = 64
     dropout: float = 0.3
     head_dims: Tuple[int, int, int] = (128, 64, 32)
 
     def validate(self) -> None:
-        if self.backbone not in ("gru_mhap", "bimamba"):
-            raise ValueError("backbone must be 'gru_mhap' or 'bimamba'")
+        if self.backbone not in ("gru_mhap", "bimamba", "lstm_attn"):
+            raise ValueError("backbone must be 'gru_mhap', 'bimamba' or 'lstm_attn'")
 
 
 # ---------------------------------------------------------------------------
@@ -619,10 +620,71 @@ class BiGRUMHAP(nn.Module):
         return self.head(self.pool(self.norm(x)))
 
 
+class AttentionBlock(nn.Module):
+    """Post-norm self-attention plus feed-forward block (paper 2 layout).
+
+    ``out = LayerNorm(x + MHA(x))`` followed by
+    ``out = LayerNorm(out + FFN(out))``. The Keras implementation in the
+    original LSTM paper used exactly this residual ordering.
+    """
+
+    def __init__(self, dim: int, heads: int, ffn_dim: int, dropout: float = 0.0) -> None:
+        super().__init__()
+        self.attention = nn.MultiheadAttention(
+            embed_dim=dim, num_heads=heads, dropout=dropout, batch_first=True
+        )
+        self.norm1 = nn.LayerNorm(dim)
+        self.norm2 = nn.LayerNorm(dim)
+        self.ffn = nn.Sequential(
+            nn.Linear(dim, ffn_dim),
+            nn.ReLU(),
+            nn.Linear(ffn_dim, dim),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        attended, _ = self.attention(x, x, x, need_weights=False)
+        x = self.norm1(x + attended)
+        return self.norm2(x + self.ffn(x))
+
+
+class LSTMAttentionClassifier(nn.Module):
+    """The paper-2 encoder, reimplemented in PyTorch.
+
+    Input -> single-layer LSTM(``lstm_units``) -> self-attention block -> additive attention
+    pooling -> the shared four-layer MLP head. The original Keras model used a
+    single dense output layer; the shared head is used here so that the
+    comparison with GRU and BiMamba isolates the temporal encoder.
+    """
+
+    def __init__(self, input_dim: int, n_classes: int, config: ModelConfig) -> None:
+        super().__init__()
+        self.lstm = nn.LSTM(
+            input_size=input_dim,
+            hidden_size=config.lstm_units,
+            batch_first=True,
+            bidirectional=False,
+        )
+        self.attention = AttentionBlock(
+            config.lstm_units, config.attention_heads, config.attention_ffn
+        )
+        self.pool_score = nn.Linear(config.lstm_units, 1)
+        self.head = build_head(config.lstm_units, n_classes, config)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x, _ = self.lstm(x)
+        x = self.attention(x)
+        scores = torch.tanh(self.pool_score(x)).squeeze(-1)
+        weights = torch.softmax(scores, dim=1).unsqueeze(-1)
+        pooled = (x * weights).sum(dim=1)
+        return self.head(pooled)
+
+
 def build_model(input_dim: int, n_classes: int, config: ModelConfig) -> nn.Module:
     config.validate()
     if config.backbone == "bimamba":
         return BiMambaClassifier(input_dim, n_classes, config)
+    if config.backbone == "lstm_attn":
+        return LSTMAttentionClassifier(input_dim, n_classes, config)
     return BiGRUMHAP(input_dim, n_classes, config)
 
 
