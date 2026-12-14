@@ -308,6 +308,12 @@ overwrites another configuration.
 - No fine-tuning, ensemble or fusion code: this repository is deliberately a
   single-dataset toolkit.
 
+## Dataset sources
+
+DFEW, CK+, MMI and LIRIS-CSE are cited in
+[`docs/DATASETS.md`](docs/DATASETS.md). The LIRIS-CSE identifier table is in the
+companion `liris-temporal` repository. No corpus is redistributed here.
+
 ## References
 
 [1] W. Contreras-Higuera, L. C. Lanna, C. Ventura, "High-Fidelity Temporal
